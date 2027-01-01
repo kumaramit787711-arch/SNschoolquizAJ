@@ -30,16 +30,43 @@
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-    @keyframes planeFly {
-      0% { transform: translateX(-16%) translateY(6px) rotate(-3deg); opacity: 0; }
-      12% { opacity: 1; }
-      88% { opacity: 1; }
-      100% { transform: translateX(116%) translateY(-8px) rotate(2deg); opacity: 0; }
+    @keyframes planeFlyA {
+      0% { transform: translateX(-22%) translateY(4px); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateX(122%) translateY(-6px); opacity: 0; }
+    }
+    @keyframes planeFlyB {
+      0% { transform: translateX(122%) translateY(-3px) scaleX(-1); opacity: 0; }
+      12% { opacity: 0.92; }
+      88% { opacity: 0.92; }
+      100% { transform: translateX(-22%) translateY(5px) scaleX(-1); opacity: 0; }
     }
     @keyframes twinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.8); }
-      50% { opacity: 1; transform: scale(1.25); }
+      50% { opacity: 1; transform: scale(1.3); }
     }
+    .ak-highlight {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, #ff7b00, #d97706, #0f766e, #1d4ed8, #ff7b00);
+      background-size: 260% 260%;
+      animation: borderFlow 3.8s ease infinite;
+      border: 2px solid #fef08a;
+      box-shadow: 0 0 16px rgba(255, 140, 26, 0.45), 0 0 10px rgba(29, 78, 216, 0.35);
+    }
+    .mini-flag {
+      display: inline-flex; flex-direction: column; width: 22px; height: 14px;
+      border: 1px solid #0f172a; border-radius: 2px; overflow: hidden; vertical-align: middle;
+    }
+    .mini-flag span:nth-child(1) { flex: 1; background: var(--saffron); }
+    .mini-flag span:nth-child(2) { flex: 1; background: #fff; }
+    .mini-flag span:nth-child(3) { flex: 1; background: var(--green); }
     .shell {
       max-width: 650px;
       margin: 0 auto;
@@ -60,77 +87,65 @@
     }
     .sky-lane {
       position: relative;
-      height: 36px;
+      height: 44px;
       border-radius: 12px;
-      background: linear-gradient(90deg, rgba(255,140,26,0.16), rgba(255,255,255,0.9), rgba(19,136,8,0.18));
-      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(90deg, rgba(255,140,26,0.18), rgba(255,255,255,0.92), rgba(19,136,8,0.2));
+      border: 2px solid #93c5fd;
       overflow: hidden;
       margin-bottom: 10px;
     }
-    .star {
-      position: absolute;
-      color: #eab308;
-      font-size: 13px;
-      animation: twinkle 1.8s infinite ease-in-out;
-    }
-    .plane-smoke {
-      position: absolute;
-      top: 7px;
-      left: 0;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      animation: planeFly 9s linear infinite;
-      font-weight: 900;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-    .trail {
-      display: inline-block;
-      width: 44px;
-      height: 9px;
-      border-radius: 999px;
+    .star { position: absolute; color: #eab308; font-size: 14px; animation: twinkle 1.8s infinite ease-in-out; }
+    .aircraft-row { position: absolute; left: 0; display: flex; align-items: center; gap: 3px; }
+    .aircraft-1 { top: 6px; animation: planeFlyA 8.5s linear infinite; }
+    .aircraft-2 { top: 22px; animation: planeFlyB 12s linear infinite; animation-delay: 2.5s; }
+    .smoke-bar {
+      width: 46px; height: 8px; border-radius: 999px;
       background: linear-gradient(180deg, #ff8c1a 0 33%, #fff 33% 66%, #138808 66% 100%);
-      box-shadow: 0 0 8px rgba(255,140,26,0.5);
+      box-shadow: 0 0 8px rgba(255,140,26,0.45);
     }
     .hero {
       border-radius: 16px;
       padding: 16px 12px;
       text-align: center;
-      background: linear-gradient(135deg, rgba(255,140,26,0.25), #fff 50%, rgba(19,136,8,0.25));
-      border: 3px solid transparent;
-      background-image: linear-gradient(135deg, #fff7ed, #ffffff 50%, #f0fdf4), linear-gradient(90deg, #ff8c1a, #facc15, #138808, #14287a);
+      border: 4px solid transparent;
+      background-image:
+        linear-gradient(135deg, #fff7ed, #ffffff 50%, #f0fdf4),
+        linear-gradient(90deg, #ff8c1a, #facc15, #2563eb, #138808, #ec4899, #ff8c1a);
+      background-size: 100% 100%, 260% 260%;
       background-origin: border-box;
       background-clip: padding-box, border-box;
+      animation: borderFlow 6s ease infinite;
       margin-bottom: 12px;
     }
-    .ganesha-tag {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 14px; border-radius: 999px;
-      background: #fff; border: 2px solid #ea580c; color: #9a3412;
-      font-weight: 900; font-size: 0.86rem; margin-bottom: 8px;
-      box-shadow: 0 0 14px rgba(251,146,60,0.35);
+    .ganesha-wrap {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: #fff; border: 2.5px solid #ea580c; color: #9a3412;
+      font-weight: 900; font-size: 0.9rem; margin-bottom: 8px;
+      box-shadow: 0 0 16px rgba(234,88,12,0.3);
     }
     .flag-frame {
-      display: inline-flex; flex-direction: column; width: 58px; height: 36px;
+      display: inline-flex; flex-direction: column; width: 60px; height: 38px;
       border: 2px solid #0f172a; border-radius: 6px; overflow: hidden;
-      box-shadow: 0 0 0 3px #facc15, 0 0 14px rgba(234,179,8,0.55);
+      box-shadow: 0 0 0 3px #facc15, 0 0 14px rgba(234,179,8,0.6);
     }
     .flag-frame span:nth-child(1) { flex: 1; background: var(--saffron); }
     .flag-frame span:nth-child(2) { flex: 1; background: #fff; display: grid; place-items: center; font-size: 9px; color: var(--navy); }
     .flag-frame span:nth-child(3) { flex: 1; background: var(--green); }
     .school-box {
-      background: #fff; border: 3px solid #1d4ed8; border-radius: 14px;
-      padding: 10px 14px; margin: 10px auto; max-width: 470px;
-      font-weight: 900; font-size: 1.22rem; color: var(--navy);
-      box-shadow: 0 0 16px rgba(29,78,216,0.22);
-    }
-    .creator-pill {
-      display: inline-block; margin: 6px auto 10px; padding: 6px 18px;
-      border-radius: 999px; background: linear-gradient(90deg, #0f766e, #1d4ed8, #9333ea);
-      background-size: 200% 200%; animation: borderFlow 4s ease infinite;
-      color: #fff; font-weight: 800; font-size: 0.92rem;
-      border: 2px solid #facc15;
+      background: linear-gradient(90deg, #eff6ff, #ffffff, #fefce8);
+      border: 3px solid transparent;
+      background-image:
+        linear-gradient(#fff, #fff),
+        linear-gradient(90deg, #14287a, #ff8c1a, #138808, #eab308, #14287a);
+      background-size: 100% 100%, 260% 260%;
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      animation: borderFlow 5s ease infinite;
+      border-radius: 14px;
+      padding: 10px 14px; margin: 10px auto; max-width: 480px;
+      font-weight: 900; font-size: 1.24rem; color: var(--navy);
+      box-shadow: 0 6px 20px rgba(20, 40, 122, 0.22);
     }
     .meta-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
     .pill {
@@ -145,8 +160,10 @@
     .btn-navy { background: var(--navy); color: #fff; }
     .btn-gold { background: var(--gold); color: var(--ink); }
     .form-card {
-      border: 2.5px solid #0f766e; border-radius: 14px; padding: 14px; background: #fff;
-      box-shadow: 0 0 0 3px rgba(255,140,26,0.16);
+      border: 3px solid transparent;
+      background-image: linear-gradient(#fff, #fff), linear-gradient(90deg, #ff8c1a, #138808, #1d4ed8);
+      background-origin: border-box; background-clip: padding-box, border-box;
+      border-radius: 14px; padding: 14px; box-shadow: 0 8px 24px rgba(15,23,42,0.1);
     }
     .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .stat { border: 2px solid #94a3b8; border-radius: 12px; padding: 10px; text-align: center; background: #f8fafc; }
@@ -160,6 +177,7 @@
     .p-btn.done { background: #dcfce7; border-color: var(--ok); color: var(--ok); }
     .p-btn.skip { background: #fef3c7; border-color: var(--warn); color: #92400e; }
     .q-box { border-left: 6px solid var(--green); border-right: 5px solid var(--saffron); border-top: 2px solid #1d4ed8; border-bottom: 2px solid #1d4ed8; border-radius: 14px; padding: 14px; background: #fff; margin-bottom: 12px; }
+    .q-hi { margin-top: 6px; color: #1e293b; font-size: 0.98rem; font-weight: 700; }
     .opt-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #f8fafc; margin-top: 8px; font-weight: 700; }
     .opt-btn.selected { border-color: var(--navy); background: #eff6ff; }
     .nav-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -167,18 +185,23 @@
     .modal-card { width: 100%; max-width: 440px; background: #fff; border-radius: 18px; border: 3px solid var(--saffron); padding: 18px; text-align: center; }
     .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .pod-card { border: 2px solid #eab308; border-radius: 12px; padding: 10px; text-align: center; background: #fffbeb; }
-    .cert-preview { border: 6px solid var(--green); outline: 4px solid var(--saffron); border-radius: 12px; padding: 14px; text-align: center; background: #fff; margin: 12px 0; }
-    .cert-name-highlight {
-      display: inline-block;
-      padding: 6px 20px;
-      margin: 8px 0;
-      border-radius: 10px;
-      background: linear-gradient(90deg, rgba(255,140,26,0.28), #fef08a 50%, rgba(19,136,8,0.28));
-      border: 2px solid var(--navy);
-      color: var(--navy);
-      font-size: 1.55rem;
-      font-weight: 900;
-      box-shadow: 0 4px 14px rgba(234,179,8,0.35);
+    .cert-frame {
+      border: 6px solid var(--green); outline: 4px solid var(--saffron);
+      border-radius: 12px; padding: 16px 12px; text-align: center; background: #fff; margin: 12px 0;
+    }
+    .cert-medal {
+      display: inline-block; padding: 5px 12px; border-radius: 10px;
+      background: #fef9c3; border: 2px solid #eab308; font-weight: 900; font-size: 0.82rem; color: #854d0e; margin: 8px 0;
+    }
+    .cert-name-row {
+      display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+      padding: 6px 16px; margin: 6px 0; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(255,140,26,0.26), #fef08a 50%, rgba(19,136,8,0.26));
+      border: 2px solid var(--navy); color: var(--navy); font-size: 1.42rem; font-weight: 900;
+    }
+    .cert-summary-box {
+      border: 2px solid #f59e0b; background: #fffbeb; border-radius: 10px;
+      padding: 10px; margin: 10px 0; font-size: 0.86rem; font-weight: 700;
     }
     .sol-card { border: 1.5px solid #cbd5e1; border-left: 5px solid var(--navy); border-radius: 12px; padding: 12px; margin-top: 10px; background: #fff; }
     .alert-toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; border: 2px solid var(--gold); padding: 10px 16px; border-radius: 999px; font-weight: 800; z-index: 95; display: none; max-width: 92vw; text-align: center; }
@@ -192,21 +215,46 @@
 
   <div class="shell">
     <div class="sky-lane" aria-hidden="true">
-      <span class="star" style="top:5px;left:12%;">&#10022;</span>
-      <span class="star" style="top:14px;left:44%;animation-delay:.5s;">&#9733;</span>
-      <span class="star" style="top:6px;left:78%;animation-delay:1s;">&#10022;</span>
-      <div class="plane-smoke">
-        <span class="trail"></span>
-        <span>&#9992; Tiranga Express</span>
+      <span class="star" style="top:4px;left:10%;">&#10022;</span>
+      <span class="star" style="top:20px;left:38%;animation-delay:.4s;">&#9733;</span>
+      <span class="star" style="top:6px;left:72%;animation-delay:.9s;">&#10022;</span>
+
+      <div class="aircraft-row aircraft-1">
+        <span class="smoke-bar"></span>
+        <svg width="34" height="22" viewBox="0 0 64 40" fill="#14287a">
+          <path d="M4 22l18-3 18-13 6 1-9 12 17 1 7-7 5 1-3 9 3 9-5 1-7-7-17 1 9 12-6 1-18-13z"/>
+        </svg>
+      </div>
+
+      <div class="aircraft-row aircraft-2">
+        <span class="smoke-bar"></span>
+        <svg width="30" height="20" viewBox="0 0 64 40" fill="#0f766e">
+          <path d="M2 20l22-5 18-11 7 2-10 11 19 2 8-6 4 2-4 7 4 7-4 2-8-6-19 2 10 11-7 2-18-11z"/>
+        </svg>
       </div>
     </div>
 
     <div class="hero">
-      <div class="ganesha-tag">&#128585; &#2358;&#2381;&#2352;&#2368; &#2327;&#2339;&#2375;&#2358;&#2366;&#2351; &#2344;&#2350;&#2306;</div><br />
+      <div class="ganesha-wrap">
+        <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="30" r="17" fill="#fb923c" stroke="#9a3412" stroke-width="3"/>
+          <circle cx="14" cy="28" r="8" fill="#fdba74" stroke="#9a3412" stroke-width="2.5"/>
+          <circle cx="50" cy="28" r="8" fill="#fdba74" stroke="#9a3412" stroke-width="2.5"/>
+          <path d="M32 33c0 12 6 19 12 17" fill="none" stroke="#9a3412" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="32" cy="14" r="3.5" fill="#facc15"/>
+        </svg>
+        <span>&#2358;&#2381;&#2352;&#2368; &#2327;&#2339;&#2375;&#2358;&#2366;&#2351; &#2344;&#2350;&#2306;</span>
+      </div><br />
       <div class="flag-frame"><span></span><span>&#9784;</span><span></span></div>
       <div class="school-box">SN Senior Secondary School, Nawalgarh</div>
       <div class="flag-frame"><span></span><span>&#9784;</span><span></span></div><br />
-      <div class="creator-pill">&#9733; Created by Amit Kumar &#9733;</div>
+      <div class="ak-highlight">
+        <span>&#9733;</span>
+        <span class="mini-flag"><span></span><span></span><span></span></span>
+        <span>Created by Amit Kumar</span>
+        <span class="mini-flag"><span></span><span></span><span></span></span>
+        <span>&#9733;</span>
+      </div>
       <div class="meta-pills">
         <span class="pill" id="badgeBoard">RBSE Board 2027</span>
         <span class="pill" id="badgeClass">Class 12th Maths</span>
@@ -275,7 +323,7 @@
         <div style="font-weight:900; color:var(--navy);">&#127942; CONGRATULATIONS • FINAL RESULT &#127942;</div>
         <div id="finalScore" style="font-size:2.3rem; font-weight:900; color:var(--navy); margin:8px 0;">0/0</div>
         <div id="resultMotive" style="font-weight:800; color:var(--navy);"></div>
-        <div id="resultGrade" class="creator-pill" style="margin-top:8px;">Grade</div>
+        <div class="ak-highlight" id="resultGrade" style="margin-top:8px;">Grade</div>
       </div>
 
       <div style="display:grid; gap:8px; margin-bottom:12px;">
@@ -291,12 +339,23 @@
         <div id="allRanks"></div>
       </div>
 
-      <div class="cert-preview" id="certBox">
-        <div style="font-weight:900; color:var(--navy);">SN SENIOR SECONDARY SCHOOL, NAWALGARH</div>
-        <div style="font-size:0.78rem; color:var(--muted);">CERTIFICATE OF ACHIEVEMENT</div>
-        <div class="cert-name-highlight" id="certStudent"></div>
-        <div id="certSub" style="font-size:0.86rem; color:var(--muted);"></div>
-        <div id="certScoreLine" style="font-weight:800; margin-top:8px;"></div>
+      <div class="cert-frame" id="certBox">
+        <div style="font-weight:900; color:var(--navy); font-size:1.05rem;">SN SENIOR SECONDARY SCHOOL, NAWALGARH</div>
+        <div style="font-size:0.75rem; color:var(--muted); letter-spacing:1px;">&#9733; CERTIFICATE OF ACHIEVEMENT &#9733;</div>
+        <div class="cert-medal" id="certMedal">GOLD MEDALIST • RANK #1</div>
+        <div style="font-size:0.84rem; color:var(--muted);">This is proudly certified that</div>
+        <div class="cert-name-row">
+          <span class="mini-flag"><span></span><span></span><span></span></span>
+          <span id="certStudent"></span>
+          <span class="mini-flag"><span></span><span></span><span></span></span>
+        </div>
+        <div id="certSub" style="font-size:0.84rem; color:var(--muted);"></div>
+        <div class="cert-summary-box" id="certScoreLine"></div>
+        <div style="font-style:italic; font-size:0.82rem; color:var(--muted); margin:6px 0;">"Never give up! Every step of practice brings you closer to success!"</div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:0.76rem; color:var(--muted); margin-top:10px;">
+          <div style="text-align:left;"><div id="certDate"></div><div>RBSE Board Pattern</div></div>
+          <div style="text-align:right;"><div class="ak-highlight" style="padding:3px 10px; font-size:0.78rem;">Amit Kumar</div><div>Maths Faculty &amp; Quiz Creator</div></div>
+        </div>
       </div>
 
       <div class="form-card" style="margin-bottom:12px;">
@@ -316,7 +375,9 @@
       </div>
     </section>
 
-    <div class="footer-note">SN Senior Secondary School, Nawalgarh • Created by Amit Kumar • RBSE Class 12th Mathematics Portal</div>
+    <div class="footer-note">
+      SN Senior Secondary School, Nawalgarh • <span class="ak-highlight" style="padding:2px 9px;font-size:0.76rem;">Created by Amit Kumar</span> • RBSE Class 12th Mathematics Portal
+    </div>
   </div>
 
   <div class="modal-backdrop" id="submitModal">
@@ -339,7 +400,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getFirestore, doc, getDoc, collection, getDocs, setDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const firebaseConfig = {
+    const db = getFirestore(initializeApp({
       apiKey: "AIzaSyCnBAjTouivV0pko7fshMe7zsSaTcWkn4s",
       authDomain: "sn-school-quiz-aj.firebaseapp.com",
       projectId: "sn-school-quiz-aj",
@@ -347,8 +408,7 @@
       messagingSenderId: "893429105203",
       appId: "1:893429105203:web:ee665e19370e56b27cf9946",
       measurementId: "G-SRY7RD2M25"
-    };
-    const db = getFirestore(initializeApp(firebaseConfig));
+    }));
     const quizId = new URLSearchParams(location.search).get("quiz") || "sn-c12-maths-mega-40q-24h";
     const $ = (id) => document.getElementById(id);
 
@@ -371,36 +431,39 @@
       try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "hi-IN"; u.rate = 1.03; speechSynthesis.speak(u); } catch (_) {}
     }
 
-    function playClapsAndSound(mode = "celebrate") {
+    function playSound(mode = "celebrate") {
       if (!soundOn) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (mode === "slide") {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(620, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+          g.gain.setValueAtTime(0.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.13);
+          return;
+        }
         if (mode === "alert") {
           [880, 587, 880].forEach((f, i) => {
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = "sawtooth"; o.frequency.value = f;
-            g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12);
-            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.35);
+            g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.35);
             o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.12); o.stop(ctx.currentTime + i * 0.12 + 0.36);
           });
           return;
         }
-        // Dhol + Brass fanfare
         [261.6, 392, 523.2, 659.2, 783.9, 1046.5].forEach((f, i) => {
           const o = ctx.createOscillator(), g = ctx.createGain();
           o.type = "triangle"; o.frequency.value = f;
-          g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.1);
-          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.42);
+          g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.1); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.42);
           o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.1); o.stop(ctx.currentTime + i * 0.1 + 0.44);
         });
-        // Clapping bursts (filtered noise)
-        const clapCount = mode === "welcome" ? 6 : 12;
+        const clapCount = mode === "welcome" ? 7 : 13;
         for (let c = 0; c < clapCount; c++) {
           const buf = ctx.createBuffer(1, ctx.sampleRate * 0.06, ctx.sampleRate);
           const data = buf.getChannelData(0);
           for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.02));
           const src = ctx.createBufferSource(); src.buffer = buf;
-          const hp = ctx.createBiquadFilter(); hp.type = "bandpass"; hp.frequency.value = 1800;
+          const hp = ctx.createBiquadFilter(); hp.type = "bandpass"; hp.frequency.value = 1850;
           const g = ctx.createGain(); g.gain.value = 0.25;
           src.connect(hp); hp.connect(g); g.connect(ctx.destination);
           src.start(ctx.currentTime + c * 0.11);
@@ -429,7 +492,15 @@
         if (++f < 190) requestAnimationFrame(loop); else c.style.display = "none";
       };
       loop();
-      playClapsAndSound("celebrate");
+      playSound("celebrate");
+    }
+
+    function formatBilingualQuestion(raw) {
+      if (raw && raw.includes("||")) {
+        const [en, hi] = raw.split("||");
+        return `<div>${en.trim()}</div><div class="q-hi">${hi.trim()}</div>`;
+      }
+      return `<div style="white-space:pre-line;">${raw || ""}</div>`;
     }
 
     async function loadQuiz() {
@@ -459,10 +530,10 @@
           if (d.type === "remove") {
             clearInterval(timerId);
             $("quizView").innerHTML = `<div class="form-card" style="text-align:center;border-color:var(--err);"><h2 style="color:var(--err);">Quiz Access Removed</h2><p style="margin-top:8px;font-weight:700;">${d.message || "Admin द्वारा आपको Quiz से हटा दिया गया है।"}</p></div>`;
-            playClapsAndSound("alert");
+            playSound("alert");
             return;
           }
-          playClapsAndSound("alert");
+          playSound("alert");
           toast(`चेतावनी (Amit Kumar): ${d.message || "कृपया टेस्ट पर ध्यान दें!"}`);
           speak(d.message || "ध्यान दें, परीक्षा पर फोकस करें।");
         }
@@ -488,7 +559,7 @@
         else if (visited.has(i)) cls.push("skip");
         return `<button class="${cls.join(" ")}" data-i="${i}" type="button">${i + 1}</button>`;
       }).join("");
-      $("palette").querySelectorAll(".p-btn").forEach(b => b.onclick = () => { currentIdx = Number(b.dataset.i); renderQ(); });
+      $("palette").querySelectorAll(".p-btn").forEach(b => b.onclick = () => { currentIdx = Number(b.dataset.i); playSound("slide"); renderQ(); });
     }
 
     function renderQ() {
@@ -499,7 +570,7 @@
           <span class="pill" style="background:var(--navy);color:#fff;">Q${currentIdx + 1} / ${questions.length}</span>
           <span class="pill">${meta.marksPerQuestion || 2} Marks</span>
         </div>
-        <div style="font-weight:800;font-size:1.05rem;margin-bottom:10px;white-space:pre-line;">${q.question}</div>
+        <div style="font-weight:800;font-size:1.05rem;margin-bottom:10px;">${formatBilingualQuestion(q.question)}</div>
         ${(q.options || []).map((o, oi) => `<button class="opt-btn ${answers[currentIdx] === oi ? "selected" : ""}" data-oi="${oi}" type="button"><span class="pill">${String.fromCharCode(65 + oi)}</span><span>${o}</span></button>`).join("")}
       `;
       $("qBox").querySelectorAll(".opt-btn").forEach(btn => btn.onclick = () => { answers[currentIdx] = Number(btn.dataset.oi); renderPalette(); renderQ(); syncLiveSession("active"); });
@@ -508,7 +579,7 @@
 
     $("fsBtn").onclick = () => document.documentElement.requestFullscreen?.().catch(() => {});
     $("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "Sound ON" : "Sound OFF"; };
-    $("replayWelcomeBtn").onclick = () => { playClapsAndSound("welcome"); speak(`शानदार स्वागत है ${$("stuName").value.trim()}, आज हर प्रश्न को जोश के साथ फोड़ दो!`); };
+    $("replayWelcomeBtn").onclick = () => { playSound("welcome"); speak(`शानदार स्वागत है ${$("stuName").value.trim()}, आज हर प्रश्न को जोश के साथ फोड़ दो!`); };
 
     $("startBtn").onclick = async () => {
       const name = $("stuName").value.trim(), roll = $("stuRoll").value.trim();
@@ -523,7 +594,7 @@
       $("lobbyView").style.display = "none"; $("quizView").style.display = "block";
       $("stuHud").textContent = `${name} | ${$("stuClass").value} | Roll: ${roll}`;
       $("welcomeText").textContent = `शानदार स्वागत है, ${name}! (Welcome Champion!)`;
-      playClapsAndSound("welcome");
+      playSound("welcome");
       speak(`शानदार स्वागत है ${name}, आज हर प्रश्न को जोश के साथ फोड़ दो!`);
       await syncLiveSession("logged_in");
       renderQ();
@@ -536,12 +607,12 @@
     };
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && $("quizView").style.display !== "none") { alerts++; syncLiveSession("tab_switch_alert"); playClapsAndSound("alert"); }
+      if (document.hidden && $("quizView").style.display !== "none") { alerts++; syncLiveSession("tab_switch_alert"); playSound("alert"); }
     });
 
-    $("prevBtn").onclick = () => { if (currentIdx > 0) { currentIdx--; renderQ(); } };
-    $("nextBtn").onclick = () => { if (currentIdx < questions.length - 1) { currentIdx++; renderQ(); } };
-    $("skipBtn").onclick = () => { delete answers[currentIdx]; if (currentIdx < questions.length - 1) currentIdx++; renderQ(); };
+    $("prevBtn").onclick = () => { if (currentIdx > 0) { currentIdx--; playSound("slide"); renderQ(); } };
+    $("nextBtn").onclick = () => { if (currentIdx < questions.length - 1) { currentIdx++; playSound("slide"); renderQ(); } };
+    $("skipBtn").onclick = () => { delete answers[currentIdx]; if (currentIdx < questions.length - 1) currentIdx++; playSound("slide"); renderQ(); };
 
     $("openSubmitBtn").onclick = () => {
       const att = Object.keys(answers).length;
@@ -559,13 +630,25 @@
       const pct = maxScore ? ((score / maxScore) * 100).toFixed(1) : "0.0";
       const name = $("stuName").value.trim(), roll = $("stuRoll").value.trim();
 
+      const record = { quizId, name, roll, className: $("stuClass").value, score, maxScore, pct: Number(pct), correct, wrong, left, elapsedSec, alerts, auto, submittedAt: serverTimestamp() };
+      await setDoc(doc(db, "quizzes", quizId, "attempts", roll), record);
+      await addDoc(collection(db, "quizzes", quizId, "submissions"), record);
+      await syncLiveSession("submitted");
+
+      const subSnap = await getDocs(collection(db, "quizzes", quizId, "submissions"));
+      const ranked = subSnap.docs.map(d => d.data()).sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+      const rank = Math.max(1, ranked.findIndex(r => r.roll === roll && r.score === score) + 1);
+      const medal = rank === 1 ? "GOLD MEDALIST" : rank === 2 ? "SILVER MEDALIST" : rank === 3 ? "BRONZE MEDALIST" : "MERIT PARTICIPANT";
+
       $("quizView").style.display = "none"; $("resultView").style.display = "block";
       $("finalScore").textContent = `${score}/${maxScore}`;
       $("resultMotive").textContent = Number(pct) >= 80 ? "शानदार! Olympic Champion Level!" : "Himmat Mat Haaro! Neeche Diye Solutions Padh Kar Tayyari Majboot Karein!";
       $("resultGrade").textContent = Number(pct) >= 80 ? "Gold / Distinction" : "Keep Practicing";
+      $("certMedal").textContent = `${medal} • Rank #${rank} of ${ranked.length}`;
       $("certStudent").textContent = name;
       $("certSub").textContent = `${$("stuClass").value} | Roll No: ${roll} | ${meta.chapter || ""}`;
-      $("certScoreLine").textContent = `Score: ${score}/${maxScore} (${pct}%) • Time: ${fmt(elapsedSec)}`;
+      $("certScoreLine").textContent = `Score: ${score}/${maxScore} (${pct}%) • Attempted: ${questions.length - left} | Correct: ${correct} | Wrong: ${wrong} | Left: ${left} | Time: ${fmt(elapsedSec)}`;
+      $("certDate").textContent = `Date: ${new Date().toLocaleDateString("en-IN")}`;
       $("guidelinesText").textContent = Number(pct) >= 75
         ? "Strong accuracy! अगली बार speed, step verification और zero-guess strategy से 100% लक्ष्य रखें।"
         : "हर गलत और छूटे प्रश्न की step-by-step कॉपी बनाएँ; skip से पहले 20 सेकंड सोचें और अनुमान से बचें।";
@@ -573,11 +656,6 @@
       renderSolutions("all");
       celebrate();
       speak(`बधाई हो ${name}, आपका स्कोर ${score} out of ${maxScore} है।`);
-
-      const record = { quizId, name, roll, className: $("stuClass").value, score, maxScore, pct: Number(pct), correct, wrong, left, elapsedSec, alerts, auto, submittedAt: serverTimestamp() };
-      await setDoc(doc(db, "quizzes", quizId, "attempts", roll), record);
-      await addDoc(collection(db, "quizzes", quizId, "submissions"), record);
-      await syncLiveSession("submitted");
     }
 
     $("confirmSubmitBtn").onclick = () => submitNow(false);
@@ -591,7 +669,7 @@
         const picked = answers[i];
         const status = picked === undefined ? "left" : (picked === Number(q.correctIndex) ? "correct" : "wrong");
         if (filter !== "all" && status !== filter) return "";
-        return `<div class="sol-card"><div style="font-weight:800;color:${status==="correct"?"var(--ok)":status==="wrong"?"var(--err)":"var(--warn)"};">${status.toUpperCase()} (${status==="correct"?mpq:0}/${mpq} Marks)</div><div style="font-weight:800;margin:6px 0;">Q${i+1}. ${q.question}</div><div>Your Answer: <b>${picked===undefined?"Not Attempted":q.options[picked]}</b></div><div>Correct Answer: <b>${q.options[q.correctIndex]}</b></div><div style="margin-top:6px;color:var(--muted);">${q.solution||"Step-by-step board method से हल करें।"}</div></div>`;
+        return `<div class="sol-card"><div style="font-weight:800;color:${status==="correct"?"var(--ok)":status==="wrong"?"var(--err)":"var(--warn)"};">${status.toUpperCase()} (${status==="correct"?mpq:0}/${mpq} Marks)</div><div style="font-weight:800;margin:6px 0;">Q${i+1}. ${formatBilingualQuestion(q.question)}</div><div>Your Answer: <b>${picked===undefined?"Not Attempted":q.options[picked]}</b></div><div>Correct Answer: <b>${q.options[q.correctIndex]}</b></div><div style="margin-top:6px;color:var(--muted);">${q.solution||"Step-by-step board method से हल करें।"}</div></div>`;
       }).join("");
     }
     document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => renderSolutions(b.dataset.f));
