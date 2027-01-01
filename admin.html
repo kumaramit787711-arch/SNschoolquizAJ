@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SN School Quick Quiz Publisher</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#090d16; color:#f8fafc; }
+    .tiranga { height:6px; background:linear-gradient(90deg,#ff9933 33%,#fff 33%,#fff 66%,#138808 66%); }
+    .wrap { max-width:780px; margin:0 auto; padding:16px; }
+    .card { background:#121a2b; border:1px solid #26334d; border-radius:12px; padding:16px; }
+    h1 { margin:0 0 6px; color:#facc15; font-size:1.25rem; }
+    p { margin:0 0 12px; color:#cbd5e1; font-size:0.92rem; }
+    textarea { width:100%; min-height:220px; padding:12px; border-radius:10px; border:1px solid #26334d; background:#0d1424; color:#f8fafc; font-size:0.95rem; box-sizing:border-box; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    button { border:none; border-radius:10px; padding:12px 18px; font-weight:800; cursor:pointer; font-size:1rem; }
+    .go { background:#16a34a; color:#fff; }
+    .copy { background:#facc15; color:#090d16; }
+    .msg { margin-top:12px; font-weight:700; color:#4ade80; word-break:break-all; }
+    .err { color:#f87171; }
+    .linkbox { margin-top:10px; padding:10px; background:#0d1424; border:1px dashed #facc15; border-radius:10px; display:none; }
+  </style>
+</head>
+<body>
+  <div class="tiranga"></div>
+  <div class="wrap">
+    <div class="card">
+      <h1>One-Click Quiz Publisher</h1>
+      <p>Gemini से आया text यहाँ paste करें और <b>Go Live &amp; Make Link</b> दबाएँ।</p>
+
+      <textarea id="rawInput" placeholder="QuizID: ch05-ex5_1
+Chapter: Continuity
+Exercise: Exercise 5.1
+Duration: 20
+यदि f(x)=2x हो तो f(2) क्या है? | 2 | 4 | 6 | 8 | 2"></textarea>
+
+      <div class="row">
+        <button class="go" id="publishBtn" type="button">Go Live &amp; Make Link</button>
+        <button class="copy" id="copyBtn" type="button">Copy Link</button>
+      </div>
+
+      <div id="linkBox" class="linkbox"></div>
+      <div id="msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, collection, getDocs, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCnBAjTouivV0pko7fshMe7zsSaTcWkn4s",
+      authDomain: "sn-school-quiz-aj.firebaseapp.com",
+      projectId: "sn-school-quiz-aj",
+      storageBucket: "sn-school-quiz-aj.firebasestorage.app",
+      messagingSenderId: "893429105203",
+      appId: "1:893429105203:web:ee665e19370e56b27cf9946",
+      measurementId: "G-SRY7RD2M25"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const rawInput = document.getElementById("rawInput");
+    const msg = document.getElementById("msg");
+    const linkBox = document.getElementById("linkBox");
+    let lastLink = "";
+
+    function setMsg(text, isErr = false) {
+      msg.textContent = text;
+      msg.className = isErr ? "msg err" : "msg";
+    }
+
+    function parseGeminiText(text) {
+      const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+      let quizId = `quiz_${Date.now()}`;
+      let chapter = "Mathematics";
+      let exercise = "Practice Test";
+      let durationMinutes = 15;
+      const questions = [];
+
+      for (const line of lines) {
+        const lower = line.toLowerCase();
+        if (lower.startsWith("quizid:")) { quizId = line.split(":")[1].trim() || quizId; continue; }
+        if (lower.startsWith("chapter:")) { chapter = line.split(":").slice(1).join(":").trim(); continue; }
+        if (lower.startsWith("exercise:")) { exercise = line.split(":").slice(1).join(":").trim(); continue; }
+        if (lower.startsWith("duration:")) { durationMinutes = Number(line.split(":")[1].trim()) || 15; continue; }
+        if (lower.includes("opt1") && lower.includes("correct")) continue;
+
+        if (line.includes("|")) {
+          const parts = line.split("|").map(p => p.trim());
+          if (parts.length >= 6) {
+            const ans = Number(parts[5]);
+            questions.push({
+              order: questions.length + 1,
+              question: parts[0],
+              options: [parts[1], parts[2], parts[3], parts[4]],
+              correctIndex: [1,2,3,4].includes(ans) ? ans - 1 : 0
+            });
+          }
+        }
+      }
+      if (!questions.length) throw new Error("कोई सवाल नहीं मिला। Format: Sawal | Opt1 | Opt2 | Opt3 | Opt4 | 1-4");
+      return { quizId, chapter, exercise, durationMinutes, questions };
+    }
+
+    document.getElementById("publishBtn").addEventListener("click", async () => {
+      try {
+        setMsg("Publishing live...");
+        const data = parseGeminiText(rawInput.value);
+
+        await setDoc(doc(db, "quizzes", data.quizId), {
+          school: "S. N. Senior Secondary School, Nawalgarh",
+          author: "Amit Kumar",
+          chapter: data.chapter,
+          exercise: data.exercise,
+          durationMinutes: data.durationMinutes,
+          isLive: true,
+          showKey: false,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        const qCol = collection(db, "quizzes", data.quizId, "questions");
+        const old = await getDocs(qCol);
+        await Promise.all(old.docs.map(d => deleteDoc(d.ref)));
+        await Promise.all(data.questions.map(q => setDoc(doc(qCol, `q${q.order}`), q)));
+
+        const base = `${location.origin}${location.pathname.replace(/admin\.html$/i, "")}`;
+        lastLink = `${base}?quiz=${encodeURIComponent(data.quizId)}`;
+
+        linkBox.style.display = "block";
+        linkBox.innerHTML = `Live Link: <a href="${lastLink}" target="_blank" style="color:#facc15;">${lastLink}</a>`;
+        setMsg(`LIVE! ${data.questions.length} सवाल पब्लिश हो गए।`);
+      } catch (e) {
+        setMsg(e.message || "Publish failed", true);
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!lastLink) return setMsg("पहले Go Live & Make Link दबाएँ।", true);
+      await navigator.clipboard.writeText(lastLink);
+      setMsg("Link copy हो गया!");
+    });
+  </script>
+</body>
+</html>
