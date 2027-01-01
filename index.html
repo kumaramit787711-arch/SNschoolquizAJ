@@ -1377,7 +1377,7 @@
             <span class="bp-lbl">Total Marks</span>
           </div>
           <div class="bp-tile green">
-            <span class="bp-val" id="bpTime">60 Min</span>
+            <span class="bp-val" id="bpTime">24 Hr</span>
             <span class="bp-lbl">Suggested Time</span>
           </div>
         </div>
@@ -1595,7 +1595,7 @@
       <h3 style="margin:0 0 6px;color:var(--navy);font-size:20px;">Quiz Will Start Soon!</h3>
       <p style="margin:0 0 10px;font-size:13.5px;color:#334155;line-height:1.5;">
         <strong>SN Senior Secondary School, Nawalgarh</strong><br />
-        RBSE 2027 Chapter 5 Mock Test (20 Questions • 1 Hour)
+        RBSE 2027 Chapter 5 Mock Test (20 Questions • 5 Hours)
       </p>
       <div style="background:linear-gradient(90deg,#FFF3E0,#FFFFFF,#E8F8E7);border:2px solid var(--saffron);border-radius:14px;padding:12px;margin-bottom:10px;">
         <div style="font-size:12px;font-weight:800;color:#9A3412;">START TIME: 31 Dec 2026 • 7:00 PM IST</div>
@@ -1666,11 +1666,11 @@
       <div id="adminControlsStep" class="hidden">
         <div class="form-group" style="margin-bottom:10px;">
           <label for="cfgAttemptMin">1. Maximum Attempt Time (Minutes):</label>
-          <input id="cfgAttemptMin" type="number" min="1" max="180" value="60" />
+          <input id="cfgAttemptMin" type="number" min="1" max="1440" value="1440" />
         </div>
         <div class="form-group" style="margin-bottom:10px;">
           <label for="cfgOpenHours">2. Open Karne Ke Baad Kitni Der Chale (Hours):</label>
-          <input id="cfgOpenHours" type="number" min="0.25" max="168" step="0.25" value="12" />
+          <input id="cfgOpenHours" type="number" min="0.25" max="168" step="0.25" value="24" />
         </div>
         <div class="form-group" style="margin-bottom:12px;">
           <label for="cfgExpiryDT">3. Exact Quiz Expire Date &amp; Time (Optional):</label>
@@ -1693,20 +1693,20 @@
        REUSABLE QUIZ CONFIGURATION (Change only this block for next Exercise!)
        ========================================================================= */
     const QUIZ_CONFIG = {
-      quizId: "SN_NAWALGARH_C12_MATHS_CH5_MOCK2027_31DEC",
+      quizId: "SN_NAWALGARH_C12_MATHS_SET2_2027_01JAN",
       autoPublishAfterExpiry: true,
-      quizStartISO: "2026-12-31T19:00:00+05:30",      // 31 Dec 2026, 7:00 PM IST
-      quizExpiryISO: "2027-01-01T07:00:00+05:30",     // 12 Hours later: 1 Jan 2027, 7:00 AM IST
-      attemptDurationMinutes: 60,                     // 1 Hour (60 Min) countdown timer
-      firstOpenExpiryHours: 12,                       // Backup window
-      suggestedMinutes: 60,
+      quizStartISO: "",                               // Opens immediately
+      quizExpiryISO: "",                              // Auto-closes 24 hours after first open
+      attemptDurationMinutes: 1440,                   // 24 Hours (1440 Min) countdown timer
+      firstOpenExpiryHours: 24,                       // 24 Hours validity
+      suggestedMinutes: 1440,
       schoolName: "SN Senior Secondary School, Nawalgarh",
       createdBy: "Amit Kumar",
-      boardLabel: "RBSE Board 2027 Mock Test",
+      boardLabel: "RBSE Board 2027 • Set 2",
       subjectLabel: "Class 12th Maths",
-      chapterShort: "Ch. 5 (20 Q • 1 Hr • Bilingual)",
-      chapterTitle: "Chapter 5: Continuity & Differentiability (RBSE 2027 Mock Test)",
-      subtitle: "31 Dec 2026 • 7:00 PM Start • 12 Hr Validity • 1 Hour Test (20 Bilingual Questions, 50 Marks)",
+      chapterShort: "Ch. 5 & 6 (20 Q • 24 Hr • Bilingual)",
+      chapterTitle: "Chapter 5 & 6.1–6.3: Practice Set 2 (RBSE 2027 Mock Test)",
+      subtitle: "Fresh Numerical Values • 24 Hour Validity & Timer • 20 Bilingual Questions (50 Marks)",
       teacherWhatsApp: ""
     };
 
@@ -1720,19 +1720,19 @@
         competencyHi: "Knowledge (ज्ञान)",
         marks: 2,
         question:
-          'If the function f(x) is defined as:<br><span class="math-piece">f(x) = 2x + 3, &nbsp;x &le; 2<br>f(x) = 2x &minus; 3, &nbsp;x &gt; 2</span><br>What are the LHL and RHL at x = 2?' +
-          '<span class="q-hi">यदि फलन f(x) ऊपर दिए अनुसार परिभाषित है, तो x = 2 पर बाईं सीमा (LHL) और दाईं सीमा (RHL) क्या होंगी?</span>',
+          'If the function f(x) is defined as:<br><span class="math-piece">f(x) = 3x + 2, &nbsp;x &le; 1<br>f(x) = 3x &minus; 4, &nbsp;x &gt; 1</span><br>What are the LHL and RHL at x = 1?' +
+          '<span class="q-hi">यदि फलन f(x) ऊपर दिए अनुसार परिभाषित है, तो x = 1 पर बाईं सीमा (LHL) और दाईं सीमा (RHL) क्या होंगी?</span>',
         options: [
-          "LHL = 5, RHL = 1 (Discontinuous / असंतत)",
-          "LHL = 7, RHL = 1 (Discontinuous / असंतत)",
-          "LHL = 1, RHL = 7 (Discontinuous / असंतत)",
-          "LHL = 7, RHL = 7 (Continuous / संतत)"
+          "LHL = 5, RHL = 5 (Continuous / संतत)",
+          "LHL = 5, RHL = −1 (Discontinuous / असंतत)",
+          "LHL = −1, RHL = 5 (Discontinuous / असंतत)",
+          "LHL = 2, RHL = −1 (Discontinuous / असंतत)"
         ],
         answer: 1,
         solution:
-          "LHL = lim<sub>x→2⁻</sub> (2x + 3) = 2(2) + 3 = <strong>7</strong>.<br>" +
-          "RHL = lim<sub>x→2⁺</sub> (2x − 3) = 2(2) − 3 = <strong>1</strong>.<br>" +
-          "चूंकि LHL ≠ RHL, अतः x = 2 पर f(x) <strong>असंतत (discontinuous)</strong> है।"
+          "LHL = lim<sub>x→1⁻</sub> (3x + 2) = 3(1) + 2 = <strong>5</strong>.<br>" +
+          "RHL = lim<sub>x→1⁺</sub> (3x − 4) = 3(1) − 4 = <strong>−1</strong>.<br>" +
+          "चूंकि LHL ≠ RHL, अतः x = 1 पर f(x) <strong>असंतत (discontinuous)</strong> है।"
       },
       {
         id: 2,
@@ -1742,17 +1742,17 @@
         competencyHi: "Knowledge (ज्ञान)",
         marks: 2,
         question:
-          'For what value of k is the function continuous at x = 2?<br><span class="math-piece">f(x) = kx&sup2;, &nbsp;x &le; 2<br>f(x) = 3, &nbsp;x &gt; 2</span>' +
-          '<span class="q-hi">k के किस मान के लिए दिया गया फलन x = 2 पर संतत (continuous) है?</span>',
+          'For what value of k is the function continuous at x = 3?<br><span class="math-piece">f(x) = kx&sup2;, &nbsp;x &le; 3<br>f(x) = 18, &nbsp;x &gt; 3</span>' +
+          '<span class="q-hi">k के किस मान के लिए दिया गया फलन x = 3 पर संतत (continuous) है?</span>',
         options: [
-          '<span class="frac"><span class="num">4</span><span class="den">3</span></span>',
-          '1',
-          '<span class="frac"><span class="num">3</span><span class="den">4</span></span>',
-          '<span class="frac"><span class="num">2</span><span class="den">3</span></span>'
+          "3",
+          "6",
+          "2",
+          "9"
         ],
         answer: 2,
         solution:
-          "संततता के लिए x = 2 पर f(2) = RHL.<br>f(2) = k(2)² = <strong>4k</strong>, RHL = <strong>3</strong>.<br>अतः 4k = 3 ⇒ <strong>k = 3/4</strong>."
+          "संततता के लिए x = 3 पर f(3) = RHL.<br>f(3) = k(3)² = <strong>9k</strong>, RHL = <strong>18</strong>.<br>अतः 9k = 18 ⇒ <strong>k = 2</strong>."
       },
       {
         id: 3,
@@ -1762,8 +1762,8 @@
         competencyHi: "Knowledge (ज्ञान)",
         marks: 2,
         question:
-          'The modulus function <span class="math-piece">f(x) = |x &minus; 5|</span> at x = 5 is:' +
-          '<span class="q-hi">मापांक फलन f(x) = |x − 5|, बिंदु x = 5 पर कैसा है?</span>',
+          'The modulus function <span class="math-piece">f(x) = |x &minus; 7|</span> at x = 7 is:' +
+          '<span class="q-hi">मापांक फलन f(x) = |x − 7|, बिंदु x = 7 पर कैसा है?</span>',
         options: [
           "Continuous but not differentiable (संतत है परंतु अवकलनीय नहीं)",
           "Both continuous and differentiable (संतत एवं अवकलनीय दोनों)",
@@ -1772,7 +1772,7 @@
         ],
         answer: 0,
         solution:
-          "x = 5 पर: f(5) = LHL = RHL = 0 ⇒ <strong>संतत (Continuous)</strong>.<br>LHD = −1, RHD = +1 ⇒ LHD ≠ RHD, अतः <strong>अवकलनीय नहीं (Not Differentiable)</strong>."
+          "x = 7 पर: f(7) = LHL = RHL = 0 ⇒ <strong>संतत (Continuous)</strong>.<br>LHD = −1 तथा RHD = +1 ⇒ LHD ≠ RHD, अतः <strong>अवकलनीय नहीं (Not Differentiable)</strong>."
       },
       {
         id: 4,
@@ -1782,17 +1782,17 @@
         competencyHi: "Knowledge (ज्ञान)",
         marks: 2,
         question:
-          'What is the derivative of <span class="math-piece">y = sin(x&sup2; + 5)</span> with respect to x?' +
-          '<span class="q-hi">फलन y = sin(x² + 5) का x के सापेक्ष अवकलज क्या है?</span>',
+          'What is the derivative of <span class="math-piece">y = sin(x&sup2; + 9)</span> with respect to x?' +
+          '<span class="q-hi">फलन y = sin(x² + 9) का x के सापेक्ष अवकलज क्या है?</span>',
         options: [
-          "2x sin(x² + 5)",
-          "cos(x² + 5)",
-          "−2x cos(x² + 5)",
-          "2x cos(x² + 5)"
+          "cos(x² + 9)",
+          "−2x cos(x² + 9)",
+          "2x sin(x² + 9)",
+          "2x cos(x² + 9)"
         ],
         answer: 3,
         solution:
-          "Chain Rule से: dy/dx = cos(x² + 5) · d/dx(x² + 5) = <strong>2x cos(x² + 5)</strong>."
+          "Chain Rule से: dy/dx = cos(x² + 9) · d/dx(x² + 9) = <strong>2x cos(x² + 9)</strong>."
       },
       {
         id: 5,
@@ -1802,17 +1802,17 @@
         competencyHi: "Knowledge (ज्ञान)",
         marks: 2,
         question:
-          'Find <span class="frac"><span class="num">d</span><span class="den">dx</span></span> [ tan(2x + 3) ] :' +
-          '<span class="q-hi">tan(2x + 3) का x के सापेक्ष अवकलज ज्ञात कीजिए।</span>',
+          'Find <span class="frac"><span class="num">d</span><span class="den">dx</span></span> [ tan(4x + 5) ] :' +
+          '<span class="q-hi">tan(4x + 5) का x के सापेक्ष अवकलज ज्ञात कीजिए।</span>',
         options: [
-          "2 tan(2x + 3)",
-          "sec²(2x + 3)",
-          "2 sec²(2x + 3)",
-          "−2 sec²(2x + 3)"
+          "sec²(4x + 5)",
+          "−4 sec²(4x + 5)",
+          "4 sec²(4x + 5)",
+          "4 tan(4x + 5)"
         ],
         answer: 2,
         solution:
-          "Chain Rule से: d/dx[tan(2x + 3)] = sec²(2x + 3) · d/dx(2x + 3) = <strong>2 sec²(2x + 3)</strong>."
+          "Chain Rule से: d/dx[tan(4x + 5)] = sec²(4x + 5) · 4 = <strong>4 sec²(4x + 5)</strong>."
       },
       {
         id: 6,
@@ -1822,17 +1822,17 @@
         competencyHi: "Knowledge (ज्ञान)",
         marks: 2,
         question:
-          'Find <span class="frac"><span class="num">d</span><span class="den">dx</span></span> [ cos(sin x) ] :' +
-          '<span class="q-hi">cos(sin x) का x के सापेक्ष अवकलज ज्ञात कीजिए।</span>',
+          'Find <span class="frac"><span class="num">d</span><span class="den">dx</span></span> [ cos(sin 2x) ] :' +
+          '<span class="q-hi">cos(sin 2x) का x के सापेक्ष अवकलज ज्ञात कीजिए।</span>',
         options: [
-          "−cos x · sin(sin x)",
-          "sin x · cos(sin x)",
-          "cos x · sin(sin x)",
-          "−sin(cos x)"
+          "−2 cos 2x · sin(sin 2x)",
+          "2 cos 2x · sin(sin 2x)",
+          "−cos 2x · sin(sin 2x)",
+          "2 sin 2x · cos(sin 2x)"
         ],
         answer: 0,
         solution:
-          "Chain Rule द्वारा: d/dx[cos(sin x)] = −sin(sin x) · cos x = <strong>−cos x · sin(sin x)</strong>."
+          "Chain Rule द्वारा: d/dx[cos(sin 2x)] = −sin(sin 2x) · cos 2x · 2 = <strong>−2 cos 2x · sin(sin 2x)</strong>."
       },
       {
         id: 7,
@@ -1842,17 +1842,17 @@
         competencyHi: "Understanding of Construct",
         marks: 2,
         question:
-          'If <span class="math-piece">2x + 3y = sin x</span>, then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> equals:' +
-          '<span class="q-hi">यदि 2x + 3y = sin x है, तो dy/dx का मान ज्ञात कीजिए।</span>',
+          'If <span class="math-piece">3x + 5y = sin x</span>, then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> equals:' +
+          '<span class="q-hi">यदि 3x + 5y = sin x है, तो dy/dx का मान ज्ञात कीजिए।</span>',
         options: [
-          '<span class="frac"><span class="num">cos x + 2</span><span class="den">3</span></span>',
-          '<span class="frac"><span class="num">2 &minus; cos x</span><span class="den">3</span></span>',
-          '<span class="frac"><span class="num">sin x &minus; 2</span><span class="den">3</span></span>',
-          '<span class="frac"><span class="num">cos x &minus; 2</span><span class="den">3</span></span>'
+          '<span class="frac"><span class="num">cos x + 3</span><span class="den">5</span></span>',
+          '<span class="frac"><span class="num">sin x &minus; 3</span><span class="den">5</span></span>',
+          '<span class="frac"><span class="num">3 &minus; cos x</span><span class="den">5</span></span>',
+          '<span class="frac"><span class="num">cos x &minus; 3</span><span class="den">5</span></span>'
         ],
         answer: 3,
         solution:
-          "दोनों पक्षों का अवकलन करने पर: 2 + 3(dy/dx) = cos x ⇒ <strong>dy/dx = (cos x − 2) / 3</strong>."
+          "दोनों पक्षों का अवकलन करने पर: 3 + 5(dy/dx) = cos x ⇒ <strong>dy/dx = (cos x − 3) / 5</strong>."
       },
       {
         id: 8,
@@ -1862,17 +1862,17 @@
         competencyHi: "Understanding of Process",
         marks: 2,
         question:
-          'If <span class="math-piece">y = tan<sup>&minus;1</sup>(<span class="frac"><span class="num">2x</span><span class="den">1 &minus; x&sup2;</span></span>)</span>, |x| &lt; 1, then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> =' +
-          '<span class="q-hi">यदि y = tan⁻¹(2x / (1 − x²)), |x| &lt; 1 है, तो dy/dx का मान क्या होगा?</span>',
+          'If <span class="math-piece">y = tan<sup>&minus;1</sup>(<span class="frac"><span class="num">3x &minus; x&sup3;</span><span class="den">1 &minus; 3x&sup2;</span></span>)</span>, |x| &lt; 1/&radic;3, then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> =' +
+          '<span class="q-hi">यदि y = tan⁻¹((3x − x³) / (1 − 3x²)) है, तो dy/dx का मान क्या होगा?</span>',
         options: [
-          '<span class="frac"><span class="num">&minus;2</span><span class="den">1 + x&sup2;</span></span>',
-          '<span class="frac"><span class="num">2</span><span class="den">1 + x&sup2;</span></span>',
           '<span class="frac"><span class="num">1</span><span class="den">1 + x&sup2;</span></span>',
-          '<span class="frac"><span class="num">2x</span><span class="den">1 + x&sup2;</span></span>'
+          '<span class="frac"><span class="num">3</span><span class="den">1 + x&sup2;</span></span>',
+          '<span class="frac"><span class="num">&minus;3</span><span class="den">1 + x&sup2;</span></span>',
+          '<span class="frac"><span class="num">2</span><span class="den">1 + x&sup2;</span></span>'
         ],
         answer: 1,
         solution:
-          "x = tan θ रखने पर y = tan⁻¹(tan 2θ) = 2θ = 2 tan⁻¹x ⇒ <strong>dy/dx = 2 / (1 + x²)</strong>."
+          "x = tan θ रखने पर y = tan⁻¹(tan 3θ) = 3θ = 3 tan⁻¹x ⇒ <strong>dy/dx = 3 / (1 + x²)</strong>."
       },
       {
         id: 9,
@@ -1882,17 +1882,17 @@
         competencyHi: "Understanding of Process",
         marks: 2,
         question:
-          'What is the derivative of <span class="math-piece">y = e<sup>x&sup3;</sup></span> with respect to x?' +
-          '<span class="q-hi">फलन y = e^(x³) का x के सापेक्ष अवकलज क्या है?</span>',
+          'What is the derivative of <span class="math-piece">y = e<sup>x&#x2074;</sup></span> with respect to x?' +
+          '<span class="q-hi">फलन y = e^(x⁴) का x के सापेक्ष अवकलज क्या है?</span>',
         options: [
-          "e^(x³)",
-          "x³ e^(x³−1)",
-          "3x² e^(x³)",
-          "3x e^(x³)"
+          "e^(x⁴)",
+          "4x e^(x⁴)",
+          "4x³ e^(x⁴)",
+          "x⁴ e^(x⁴−1)"
         ],
         answer: 2,
         solution:
-          "Chain Rule से: dy/dx = e^(x³) · d/dx(x³) = <strong>3x² e^(x³)</strong>."
+          "Chain Rule से: dy/dx = e^(x⁴) · d/dx(x⁴) = <strong>4x³ e^(x⁴)</strong>."
       },
       {
         id: 10,
@@ -1902,17 +1902,17 @@
         competencyHi: "Understanding of Process",
         marks: 2,
         question:
-          'What is the derivative of <span class="math-piece">y = e<sup>sin<sup>&minus;1</sup>x</sup></span> with respect to x?' +
-          '<span class="q-hi">फलन y = e^(sin⁻¹x) का x के सापेक्ष अवकलज क्या है?</span>',
+          'What is the derivative of <span class="math-piece">y = e<sup>tan<sup>&minus;1</sup>x</sup></span> with respect to x?' +
+          '<span class="q-hi">फलन y = e^(tan⁻¹x) का x के सापेक्ष अवकलज क्या है?</span>',
         options: [
-          '&minus;<span class="frac"><span class="num">e<sup>sin<sup>&minus;1</sup>x</sup></span><span class="den">&radic;(1 &minus; x&sup2;)</span></span>',
-          '<span class="frac"><span class="num">e<sup>sin<sup>&minus;1</sup>x</sup></span><span class="den">1 + x&sup2;</span></span>',
-          'e<sup>cos<sup>&minus;1</sup>x</sup>',
-          '<span class="frac"><span class="num">e<sup>sin<sup>&minus;1</sup>x</sup></span><span class="den">&radic;(1 &minus; x&sup2;)</span></span>'
+          '<span class="frac"><span class="num">e<sup>tan<sup>&minus;1</sup>x</sup></span><span class="den">&radic;(1 &minus; x&sup2;)</span></span>',
+          '&minus;<span class="frac"><span class="num">e<sup>tan<sup>&minus;1</sup>x</sup></span><span class="den">1 + x&sup2;</span></span>',
+          'e<sup>cot<sup>&minus;1</sup>x</sup>',
+          '<span class="frac"><span class="num">e<sup>tan<sup>&minus;1</sup>x</sup></span><span class="den">1 + x&sup2;</span></span>'
         ],
         answer: 3,
         solution:
-          "Chain Rule से: dy/dx = e<sup>sin⁻¹x</sup> · (1 / √(1 − x²)) = <strong>e<sup>sin⁻¹x</sup> / √(1 − x²)</strong>."
+          "Chain Rule से: dy/dx = e<sup>tan⁻¹x</sup> · (1 / (1 + x²)) = <strong>e<sup>tan⁻¹x</sup> / (1 + x²)</strong>."
       },
       {
         id: 11,
@@ -1922,17 +1922,17 @@
         competencyHi: "Application (अनुप्रयोग)",
         marks: 3,
         question:
-          'Find k so that f(x) is continuous at x = &pi;:<br><span class="math-piece">f(x) = kx + 1, &nbsp;x &le; &pi;<br>f(x) = cos x, &nbsp;x &gt; &pi;</span>' +
+          'Find k so that f(x) is continuous at x = &pi;:<br><span class="math-piece">f(x) = kx + 3, &nbsp;x &le; &pi;<br>f(x) = cos x, &nbsp;x &gt; &pi;</span>' +
           '<span class="q-hi">k का वह मान ज्ञात कीजिए जिसके लिए फलन f(x), बिंदु x = π पर संतत हो।</span>',
         options: [
+          '<span class="frac"><span class="num">&minus;4</span><span class="den">&pi;</span></span>',
+          '<span class="frac"><span class="num">4</span><span class="den">&pi;</span></span>',
           '<span class="frac"><span class="num">&minus;2</span><span class="den">&pi;</span></span>',
-          '<span class="frac"><span class="num">2</span><span class="den">&pi;</span></span>',
-          '&minus;&pi;',
-          '<span class="frac"><span class="num">&minus;1</span><span class="den">&pi;</span></span>'
+          '&minus;3&pi;'
         ],
         answer: 0,
         solution:
-          "x = π पर संततता के लिए: f(π) = RHL ⇒ kπ + 1 = cos π = −1 ⇒ kπ = −2 ⇒ <strong>k = −2 / π</strong>."
+          "x = π पर संततता के लिए: f(π) = RHL ⇒ kπ + 3 = cos π = −1 ⇒ kπ = −4 ⇒ <strong>k = −4 / π</strong>."
       },
       {
         id: 12,
@@ -1942,17 +1942,17 @@
         competencyHi: "Implicit Differentiation",
         marks: 3,
         question:
-          'If <span class="math-piece">y + sin y = cos x</span>, then find <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> :' +
-          '<span class="q-hi">यदि y + sin y = cos x हो, तो dy/dx ज्ञात कीजिए।</span>',
+          'If <span class="math-piece">2y + sin y = cos x</span>, then find <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> :' +
+          '<span class="q-hi">यदि 2y + sin y = cos x हो, तो dy/dx ज्ञात कीजिए।</span>',
         options: [
-          '<span class="frac"><span class="num">&minus;cos x</span><span class="den">1 + sin y</span></span>',
-          '<span class="frac"><span class="num">sin x</span><span class="den">1 + cos y</span></span>',
-          '<span class="frac"><span class="num">&minus;sin x</span><span class="den">1 + cos y</span></span>',
-          '<span class="frac"><span class="num">&minus;sin x</span><span class="den">1 &minus; cos y</span></span>'
+          '<span class="frac"><span class="num">sin x</span><span class="den">2 + cos y</span></span>',
+          '<span class="frac"><span class="num">&minus;sin x</span><span class="den">2 &minus; cos y</span></span>',
+          '<span class="frac"><span class="num">&minus;sin x</span><span class="den">2 + cos y</span></span>',
+          '<span class="frac"><span class="num">&minus;cos x</span><span class="den">2 + sin y</span></span>'
         ],
         answer: 2,
         solution:
-          "x के सापेक्ष अवकलन करने पर: dy/dx + cos y (dy/dx) = −sin x<br>(1 + cos y)(dy/dx) = −sin x ⇒ <strong>dy/dx = −sin x / (1 + cos y)</strong>."
+          "x के सापेक्ष अवकलन करने पर: 2(dy/dx) + cos y(dy/dx) = −sin x<br>(2 + cos y)(dy/dx) = −sin x ⇒ <strong>dy/dx = −sin x / (2 + cos y)</strong>."
       },
       {
         id: 13,
@@ -1962,17 +1962,17 @@
         competencyHi: "Analysis (विश्लेषण)",
         marks: 3,
         question:
-          'Differentiate <span class="math-piece">y = log(cos e<sup>x</sup>)</span> with respect to x:' +
-          '<span class="q-hi">फलन y = log(cos eˣ) का x के सापेक्ष अवकलन कीजिए।</span>',
+          'Differentiate <span class="math-piece">y = log(sin e<sup>x</sup>)</span> with respect to x:' +
+          '<span class="q-hi">फलन y = log(sin eˣ) का x के सापेक्ष अवकलन कीजिए।</span>',
         options: [
-          "−tan(eˣ)",
           "−eˣ cot(eˣ)",
           "eˣ tan(eˣ)",
-          "−eˣ tan(eˣ)"
+          "cot(eˣ)",
+          "eˣ cot(eˣ)"
         ],
         answer: 3,
         solution:
-          "Chain Rule से: dy/dx = (1 / cos eˣ) · (−sin eˣ) · eˣ = <strong>−eˣ tan(eˣ)</strong>."
+          "Chain Rule से: dy/dx = (1 / sin eˣ) · cos(eˣ) · eˣ = <strong>eˣ cot(eˣ)</strong>."
       },
       {
         id: 14,
@@ -1982,17 +1982,17 @@
         competencyHi: "Logarithmic Application",
         marks: 3,
         question:
-          'If <span class="math-piece">y = x<sup>x</sup></span> (x &gt; 0), then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> equals:' +
-          '<span class="q-hi">यदि y = xˣ (x &gt; 0) हो, तो dy/dx का मान बराबर है:</span>',
+          'If <span class="math-piece">y = x<sup>2x</sup></span> (x &gt; 0), then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> equals:' +
+          '<span class="q-hi">यदि y = x²ˣ (x &gt; 0) हो, तो dy/dx का मान बराबर है:</span>',
         options: [
-          "xˣ (1 − log x)",
-          "xˣ (1 + log x)",
-          "x · xˣ⁻¹",
-          "xˣ log x"
+          "x²ˣ (1 + log x)",
+          "2x²ˣ (1 + log x)",
+          "2x²ˣ log x",
+          "2x · x²ˣ⁻¹"
         ],
         answer: 1,
         solution:
-          "log लेने पर: log y = x log x ⇒ (1/y)(dy/dx) = 1 + log x ⇒ <strong>dy/dx = xˣ (1 + log x)</strong>."
+          "log लेने पर: log y = 2x log x ⇒ (1/y)(dy/dx) = 2(1 + log x) ⇒ <strong>dy/dx = 2x²ˣ (1 + log x)</strong>."
       },
       {
         id: 15,
@@ -2002,17 +2002,17 @@
         competencyHi: "Parametric Form",
         marks: 3,
         question:
-          'If <span class="math-piece">x = at&sup2;</span> and <span class="math-piece">y = 2at</span>, find <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> :' +
-          '<span class="q-hi">यदि x = at² तथा y = 2at हो, तो dy/dx ज्ञात कीजिए।</span>',
+          'If <span class="math-piece">x = at&sup2;</span> and <span class="math-piece">y = 6at</span>, find <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> :' +
+          '<span class="q-hi">यदि x = at² तथा y = 6at हो, तो dy/dx ज्ञात कीजिए।</span>',
         options: [
+          '<span class="frac"><span class="num">3</span><span class="den">t</span></span>',
           '<span class="frac"><span class="num">1</span><span class="den">t</span></span>',
-          "t",
-          '<span class="frac"><span class="num">&minus;1</span><span class="den">t&sup2;</span></span>',
-          '<span class="frac"><span class="num">2</span><span class="den">t</span></span>'
+          '<span class="frac"><span class="num">6</span><span class="den">t</span></span>',
+          '3t'
         ],
         answer: 0,
         solution:
-          "dx/dt = 2at तथा dy/dt = 2a ⇒ dy/dx = 2a / (2at) = <strong>1 / t</strong>."
+          "dx/dt = 2at तथा dy/dt = 6a ⇒ dy/dx = 6a / (2at) = <strong>3 / t</strong>."
       },
       {
         id: 16,
@@ -2022,100 +2022,100 @@
         competencyHi: "Inverse Trig Substitution",
         marks: 3,
         question:
-          'If <span class="math-piece">y = sin<sup>&minus;1</sup>(<span class="frac"><span class="num">1 &minus; x&sup2;</span><span class="den">1 + x&sup2;</span></span>)</span>, 0 &lt; x &lt; 1, then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> =' +
-          '<span class="q-hi">यदि y = sin⁻¹((1 − x²) / (1 + x²)), 0 &lt; x &lt; 1 है, तो dy/dx ज्ञात कीजिए।</span>',
+          'If <span class="math-piece">y = cos<sup>&minus;1</sup>(<span class="frac"><span class="num">1 &minus; x&sup2;</span><span class="den">1 + x&sup2;</span></span>)</span>, 0 &lt; x &lt; 1, then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> =' +
+          '<span class="q-hi">यदि y = cos⁻¹((1 − x²) / (1 + x²)), 0 &lt; x &lt; 1 है, तो dy/dx ज्ञात कीजिए।</span>',
         options: [
-          '<span class="frac"><span class="num">1</span><span class="den">&radic;(1 &minus; x&sup2;)</span></span>',
-          '<span class="frac"><span class="num">2</span><span class="den">1 + x&sup2;</span></span>',
-          '<span class="frac"><span class="num">&minus;1</span><span class="den">1 + x&sup2;</span></span>',
-          '<span class="frac"><span class="num">&minus;2</span><span class="den">1 + x&sup2;</span></span>'
+          '<span class="frac"><span class="num">&minus;2</span><span class="den">1 + x&sup2;</span></span>',
+          '<span class="frac"><span class="num">1</span><span class="den">1 + x&sup2;</span></span>',
+          '<span class="frac"><span class="num">2</span><span class="den">&radic;(1 &minus; x&sup2;)</span></span>',
+          '<span class="frac"><span class="num">2</span><span class="den">1 + x&sup2;</span></span>'
         ],
         answer: 3,
         solution:
-          "x = tan θ रखने पर: y = sin⁻¹(cos 2θ) = sin⁻¹(sin(π/2 − 2θ)) = π/2 − 2θ = π/2 − 2 tan⁻¹x.<br>" +
-          "अतः <strong>dy/dx = −2 / (1 + x²)</strong>."
+          "x = tan θ रखने पर: y = cos⁻¹(cos 2θ) = 2θ = 2 tan⁻¹x.<br>अतः <strong>dy/dx = 2 / (1 + x²)</strong>."
       },
       {
         id: 17,
-        exercise: "Ex. 5.6",
-        examTag: "⭐ High-Weightage RBSE 2027",
+        exercise: "Ex. 6.1",
+        examTag: "🔥 Board PYQ Pattern • Imp 2027",
         competency: "Creativity",
-        competencyHi: "Exploration (अन्वेषण)",
+        competencyHi: "Marginal Cost (सीमांत लागत)",
         marks: 3,
         question:
-          'If <span class="math-piece">x = a(&theta; &minus; sin &theta;)</span> and <span class="math-piece">y = a(1 &minus; cos &theta;)</span>, then <span class="frac"><span class="num">dy</span><span class="den">dx</span></span> =' +
-          '<span class="q-hi">यदि x = a(θ − sin θ) तथा y = a(1 − cos θ) है, तो dy/dx बराबर है:</span>',
+          'The total cost C(x) in rupees associated with the production of x units of an item is given by:<br><span class="math-piece">C(x) = 0.007x&sup3; &minus; 0.003x&sup2; + 15x + 4000</span><br>Find the marginal cost when 10 units are produced (x = 10).' +
+          '<span class="q-hi">किसी वस्तु की x इकाइयों के उत्पादन से संबंध कुल लागत C(x) ऊपर दी गई है। जब 10 इकाइयाँ (x = 10) उत्पादित की जाती हैं, तो सीमांत लागत (Marginal Cost) ज्ञात कीजिए।</span>',
         options: [
-          "tan(θ / 2)",
-          "cot(θ / 2)",
-          "sin(θ / 2)",
-          "−cot(θ / 2)"
+          "₹ 17.10",
+          "₹ 17.04",
+          "₹ 16.94",
+          "₹ 17.40"
         ],
         answer: 1,
         solution:
-          "dx/dθ = 2a sin²(θ/2), dy/dθ = 2a sin(θ/2) cos(θ/2) ⇒ dy/dx = <strong>cot(θ / 2)</strong>."
+          "सीमांत लागत (MC) = dC/dx = 0.021x² − 0.006x + 15.<br>" +
+          "x = 10 रखने पर: MC = 0.021(100) − 0.006(10) + 15 = 2.1 − 0.06 + 15 = <strong>₹ 17.04</strong>."
       },
       {
         id: 18,
-        exercise: "Ex. 5.7",
-        examTag: "🔥 Repeated Board PYQ Pattern",
+        exercise: "Ex. 6.1",
+        examTag: "⭐ Important for RBSE 2027",
         competency: "Creativity",
-        competencyHi: "Combining Ideas",
+        competencyHi: "Rate of Change (परिवर्तन की दर)",
         marks: 3,
         question:
-          'If <span class="math-piece">y = 5 cos x &minus; 3 sin x</span>, then the value of <span class="math-piece"><span class="frac"><span class="num">d&sup2;y</span><span class="den">dx&sup2;</span></span> + y</span> is:' +
-          '<span class="q-hi">यदि y = 5 cos x − 3 sin x है, तो d²y/dx² + y का मान क्या होगा?</span>',
+          'The radius of a circle is increasing at the rate of <span class="math-piece">1.4 cm/s</span>. What is the rate of increase of its circumference? (Use &pi; = 22/7)' +
+          '<span class="q-hi">एक वृत्त की त्रिज्या 1.4 cm/s की दर से बढ़ रही है। इसकी परिधि के बढ़ने की दर क्या होगी? (π = 22/7 लें)</span>',
         options: [
-          "0",
-          "2y",
-          "−y",
-          "8 cos x"
+          "8.8 cm/s",
+          "4.4 cm/s",
+          "2.8 cm/s",
+          "17.6 cm/s"
         ],
         answer: 0,
         solution:
-          "dy/dx = −5 sin x − 3 cos x ⇒ d²y/dx² = −5 cos x + 3 sin x = −y.<br>अतः <strong>d²y/dx² + y = 0</strong>."
+          "परिधि C = 2πr ⇒ dC/dt = 2π(dr/dt) = 2 × (22/7) × 1.4 = 2 × 22 × 0.2 = <strong>8.8 cm/s</strong>."
       },
       {
         id: 19,
-        exercise: "Ex. 5.7",
-        examTag: "⭐ Important for RBSE 2027",
+        exercise: "Ex. 6.2",
+        examTag: "🔥 High-Weightage RBSE 2027",
         competency: "Creativity",
-        competencyHi: "Second Order Derivative",
+        competencyHi: "Increasing / Decreasing (वर्धमान)",
         marks: 3,
         question:
-          'If <span class="math-piece">y = log(log x)</span> (x &gt; 1), find <span class="frac"><span class="num">d&sup2;y</span><span class="den">dx&sup2;</span></span> :' +
-          '<span class="q-hi">यदि y = log(log x) (x &gt; 1) हो, तो द्वितीय अवकलज d²y/dx² ज्ञात कीजिए।</span>',
+          'Find the interval in which the function <span class="math-piece">f(x) = 3x&sup2; &minus; 12x + 5</span> is strictly increasing:' +
+          '<span class="q-hi">वह अंतराल ज्ञात कीजिए जिसमें फलन f(x) = 3x² − 12x + 5 निरंतर वर्धमान (strictly increasing) है।</span>',
         options: [
-          '<span class="frac"><span class="num">&minus;1</span><span class="den">x&sup2; log x</span></span>',
-          '<span class="frac"><span class="num">1 + log x</span><span class="den">(x log x)&sup2;</span></span>',
-          '<span class="frac"><span class="num">&minus;(1 + log x)</span><span class="den">(x log x)&sup2;</span></span>',
-          '<span class="frac"><span class="num">1</span><span class="den">x log x</span></span>'
+          "(−∞, 2)",
+          "(−2, ∞)",
+          "(2, ∞)",
+          "(4, ∞)"
         ],
         answer: 2,
         solution:
-          "प्रथम अवकलज: dy/dx = 1 / (x log x) = (x log x)⁻¹.<br>" +
-          "द्वितीय अवकलज: d²y/dx² = −(x log x)⁻² · d/dx(x log x) = <strong>−(1 + log x) / (x log x)²</strong>."
+          "f'(x) = 6x − 12.<br>निरंतर वर्धमान के लिए: f'(x) &gt; 0 ⇒ 6x − 12 &gt; 0 ⇒ x &gt; 2.<br>अतः अभीष्ट अंतराल: <strong>(2, ∞)</strong>."
       },
       {
         id: 20,
-        exercise: "Ex. 5.7",
+        exercise: "Ex. 6.3",
         examTag: "🔥 Most Expected RBSE 2027",
         competency: "Creativity",
-        competencyHi: "Higher-Order Reasoning",
+        competencyHi: "Maxima & Minima (न्यूनतम मान)",
         marks: 3,
         question:
-          'If <span class="math-piece">y = (tan<sup>&minus;1</sup>x)&sup2;</span>, then <span class="math-piece">(x&sup2; + 1)&sup2; y<sub>2</sub> + 2x(x&sup2; + 1) y<sub>1</sub></span> equals:' +
-          '<span class="q-hi">यदि y = (tan⁻¹x)² है, तो (x² + 1)² y₂ + 2x(x² + 1) y₁ का मान ज्ञात कीजिए।</span>',
+          'What is the minimum value of the function <span class="math-piece">f(x) = (3x &minus; 2)&sup2; + 7</span> ?' +
+          '<span class="q-hi">फलन f(x) = (3x − 2)² + 7 का न्यूनतम मान (minimum value) क्या होगा?</span>',
         options: [
-          "1",
           "2",
-          "4",
-          "0"
+          "7",
+          "0",
+          "9"
         ],
         answer: 1,
         solution:
-          "(x² + 1)y₁ = 2 tan⁻¹x ⇒ पुनः अवकलन करने पर (x² + 1)y₂ + 2x y₁ = 2 / (1 + x²).<br>" +
-          "अतः <strong>(x² + 1)² y₂ + 2x(x² + 1) y₁ = 2</strong>."
+          "प्रत्येक वास्तविक संख्या x के लिए (3x − 2)² ≥ 0 होता है।<br>" +
+          "अतः f(x) = (3x − 2)² + 7 ≥ 7.<br>" +
+          "न्यूनतम मान x = 2/3 पर प्राप्त होता है, जो कि <strong>7</strong> है।"
       }
     ];
 
@@ -3272,7 +3272,7 @@
 
       ctx.fillStyle = "#000080";
       ctx.font = "bold 23px Arial, sans-serif";
-      ctx.fillText(`${QUIZ_CONFIG.subjectLabel} — Chapter 5: Continuity & Differentiability`, W / 2, 456);
+      ctx.fillText(`${QUIZ_CONFIG.subjectLabel} — Chapter 5 & 6 (Ex. 6.1–6.3): Continuity, Differentiability & Applications`, W / 2, 456);
 
       // Score Box
       ctx.fillStyle = "rgba(255, 244, 230, 0.94)";
