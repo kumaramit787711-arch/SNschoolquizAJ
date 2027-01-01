@@ -30,4 +30,136 @@
 
     <div class="row">
       <input id="folderName" placeholder="Folder Name (e.g., Ch5-9 Calculus)" />
-      <input id="marksPerQ" type="number" value
+      <input id="marksPerQ" type="number" value="2" placeholder="Marks / Question" />
+      <input id="endDatetime" type="datetime-local" />
+      <select id="singleAttempt"><option value="true">Single Attempt Lock: ON</option><option value="false">Multiple Attempt: ON</option></select>
+    </div>
+
+    <textarea id="rawQuiz" placeholder="QuizID: sn-c12-maths-ch5-6-24h&#10;Chapter: Continuity & Differentiability&#10;Exercise: Mock Set 2&#10;Duration: 1440&#10;सवाल | A | B | C | D | 2 | Step-by-step solution"></textarea>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+      <button class="btn-go" id="publishBtn" type="button">Go Live &amp; Save to Folder</button>
+      <button class="btn-navy" id="copyLinkBtn" type="button">Copy Student Link</button>
+      <button class="btn-warn" id="pingAllBtn" type="button">Attention Sound Alert (All)</button>
+    </div>
+    <div id="pubStatus" style="margin-top:8px; font-weight:800; color:var(--green);"></div>
+    <div id="liveLinkOut" style="margin-top:6px; word-break:break-all; font-weight:700; color:var(--navy);"></div>
+
+    <h2 style="color:var(--navy); margin-top:20px; font-size:1.1rem;">Saved Quiz Folders (Lock / Open / Re-Attempt)</h2>
+    <div id="foldersList" style="margin-top:8px;"></div>
+
+    <h2 style="color:var(--navy); margin-top:20px; font-size:1.1rem;">Live Student Monitoring (Login, Time, Attempted, Alerts)</h2>
+    <div style="overflow:auto;"><table><thead><tr><th>Student</th><th>Roll</th><th>Status</th><th>Q</th><th>Attempted</th><th>Time</th><th>Alerts</th><th>Ping</th></tr></thead><tbody id="liveBody"></tbody></table></div>
+
+    <h2 style="color:var(--navy); margin-top:20px; font-size:1.1rem;">Submitted Results &amp; Rank</h2>
+    <div style="overflow:auto;"><table><thead><tr><th>Rank</th><th>Student</th><th>Roll</th><th>Score</th><th>%</th><th>Alerts</th></tr></thead><tbody id="resBody"></tbody></table></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, collection, writeBatch, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCnBAjTouivV0pko7fshMe7zsSaTcWkn4s",
+      authDomain: "sn-school-quiz-aj.firebaseapp.com",
+      projectId: "sn-school-quiz-aj",
+      storageBucket: "sn-school-quiz-aj.firebasestorage.app",
+      messagingSenderId: "893429105203",
+      appId: "1:893429105203:web:ee665e19370e56b27cf9946",
+      measurementId: "G-SRY7RD2M25"
+    };
+    const db = getFirestore(initializeApp(firebaseConfig));
+    const $ = (id) => document.getElementById(id);
+    let currentQuizId = "sn-c12-maths-mega-40q-24h", generatedUrl = "", unsubLive = null, unsubRes = null;
+
+    function watchQuiz(qid) {
+      currentQuizId = qid;
+      unsubLive?.(); unsubRes?.();
+      unsubLive = onSnapshot(collection(db, "quizzes", qid, "liveSessions"), (snap) => {
+        const rows = snap.docs.map(d => d.data());
+        $("liveBody").innerHTML = rows.map(r => `<tr>
+          <td>${r.name || ""}</td><td>${r.roll || ""}</td><td>${r.status || ""}</td>
+          <td>${r.currentQuestion || 0}/${r.total || 0}</td><td>${r.attempted || 0}</td>
+          <td>${r.elapsedSec || 0}s</td><td>${r.alerts || 0}</td>
+          <td><button class="btn-warn" onclick="window.pingRoll('${r.roll}')">Ping</button></td>
+        </tr>`).join("");
+      });
+      unsubRes = onSnapshot(collection(db, "quizzes", qid, "submissions"), (snap) => {
+        const rows = snap.docs.map(d => d.data()).sort((a,b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+        $("resBody").innerHTML = rows.map((r,i) => `<tr><td>#${i+1}</td><td>${r.name}</td><td>${r.roll}</td><td>${r.score}/${r.maxScore}</td><td>${r.pct}%</td><td>${r.alerts||0}</td></tr>`).join("");
+      });
+    }
+
+    window.pingRoll = async (targetRoll) => {
+      await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), {
+        targetRoll, message: `${targetRoll} — कृपया स्क्रीन और प्रश्नों पर ध्यान दें!`, ts: Date.now()
+      });
+      $("pubStatus").textContent = `Alert sent to Roll ${targetRoll}`;
+    };
+
+    $("pingAllBtn").onclick = async () => {
+      await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), {
+        targetRoll: "", message: "Amit Kumar: सभी विद्यार्थी समय और प्रश्नों पर ध्यान दें!", ts: Date.now()
+      });
+      $("pubStatus").textContent = "Attention alert sent to all students.";
+    };
+
+    $("publishBtn").onclick = async () => {
+      const lines = $("rawQuiz").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let quizId = "quiz-" + Date.now(), chapter = "Maths Mock", exercise = "Live Test", durationMinutes = 1440;
+      const qs = [];
+      for (const l of lines) {
+        if (/^QuizID\s*:/i.test(l)) quizId = l.split(":").slice(1).join(":").trim();
+        else if (/^Chapter\s*:/i.test(l)) chapter = l.split(":").slice(1).join(":").trim();
+        else if (/^Exercise\s*:/i.test(l)) exercise = l.split(":").slice(1).join(":").trim();
+        else if (/^Duration\s*:/i.test(l)) durationMinutes = parseInt(l.split(":").slice(1).join(":").trim(), 10) || 1440;
+        else if (l.includes("|")) {
+          const p = l.split("|").map(x => x.trim());
+          if (p.length >= 6) qs.push({ order: qs.length + 1, question: p[0], options: [p[1], p[2], p[3], p[4]], correctIndex: Math.max(0, Math.min(3, (parseInt(p[5],10)||1)-1)), solution: p[6] || "" });
+        }
+      }
+      if (!qs.length) { $("pubStatus").textContent = "सही format में सवाल नहीं मिले।"; return; }
+      const endMs = $("endDatetime").value ? new Date($("endDatetime").value).getTime() : 0;
+      await setDoc(doc(db, "quizzes", quizId), {
+        quizId, chapter, exercise, durationMinutes,
+        folder: $("folderName").value.trim() || "General",
+        marksPerQuestion: Number($("marksPerQ").value) || 2,
+        singleAttempt: $("singleAttempt").value === "true",
+        windowEndsAt: endMs, isLocked: false,
+        school: "SN Senior Secondary School, Nawalgarh", author: "Amit Kumar", updatedAt: serverTimestamp()
+      });
+      const batch = writeBatch(db);
+      qs.forEach(q => batch.set(doc(collection(db, "quizzes", quizId, "questions"), `q${q.order}`), q));
+      await batch.commit();
+
+      generatedUrl = `${location.href.replace(/\/admin\.html.*$/i, "/")}?quiz=${encodeURIComponent(quizId)}`;
+      $("liveLinkOut").textContent = generatedUrl;
+      $("pubStatus").textContent = `LIVE! ${qs.length} सवाल पब्लिश हुए (${quizId})`;
+      watchQuiz(quizId);
+    };
+
+    $("copyLinkBtn").onclick = async () => {
+      if (!generatedUrl) return;
+      await navigator.clipboard.writeText(generatedUrl);
+      $("pubStatus").textContent = "Link copied!";
+    };
+
+    onSnapshot(collection(db, "quizzes"), (snap) => {
+      const items = snap.docs.map(d => d.data());
+      $("foldersList").innerHTML = items.map(q => `<div class="folder-item">
+        <div><b>[${q.folder || "General"}]</b> ${q.quizId} — ${q.chapter || ""} (${q.isLocked ? "LOCKED" : "OPEN"})</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-navy" onclick="window.toggleLock('${q.quizId}', ${!q.isLocked})">${q.isLocked ? "Open Quiz" : "Lock Quiz"}</button>
+          <button class="btn-go" onclick="window.selectMonitor('${q.quizId}')">Monitor</button>
+        </div>
+      </div>`).join("");
+    });
+
+    window.toggleLock = (qid, nextState) => setDoc(doc(db, "quizzes", qid), { isLocked: nextState }, { merge: true });
+    window.selectMonitor = (qid) => watchQuiz(qid);
+    watchQuiz(currentQuizId);
+  </script>
+</body>
+</html>
