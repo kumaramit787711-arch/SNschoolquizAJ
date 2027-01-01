@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Locked Admin Command Center — SN School (Amit Kumar)</title>
+  <title>Admin Portal — SN School (Amit Kumar)</title>
   <style>
     :root { --saffron:#ff8c1a; --green:#138808; --navy:#14287a; --bg:#eef2f7; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:"Segoe UI",system-ui,"Noto Sans Devanagari",sans-serif; background:var(--bg); padding:14px; }
+    .ak-badge { display:inline-block; padding:4px 12px; border-radius:999px; background:linear-gradient(90deg,#ff8c1a,#14287a,#138808); color:#fff; font-weight:900; border:2px solid #facc15; }
     .lock-box { max-width:420px; margin:70px auto; background:#fff; border-radius:18px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:24px; text-align:center; box-shadow:0 14px 34px rgba(15,23,42,0.16); }
-    .wrap { display:none; max-width:980px; margin:0 auto; background:#fff; border-radius:16px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:18px; box-shadow:0 12px 30px rgba(15,23,42,0.12); }
+    .wrap { display:none; max-width:1000px; margin:0 auto; background:#fff; border-radius:16px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:18px; box-shadow:0 12px 30px rgba(15,23,42,0.12); }
     h1 { color:var(--navy); font-size:1.35rem; }
     .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:12px 0; }
     input, textarea, select { width:100%; padding:10px; border-radius:10px; border:1.5px solid #94a3b8; font-size:0.92rem; }
@@ -27,19 +28,23 @@
 </head>
 <body>
   <div class="lock-box" id="lockGate">
-    <h2 style="color:var(--navy);margin-bottom:6px;">Creator Lock — Amit Kumar</h2>
-    <p style="color:#475569;font-size:0.88rem;margin-bottom:12px;">Admin portal सुरक्षित है। Secret Passcode दर्ज करें।</p>
+    <div class="ak-badge" style="margin-bottom:8px;">Amit Kumar</div>
+    <h2 style="color:var(--navy);margin-bottom:6px;">Admin Portal Lock</h2>
+    <p style="color:#475569;font-size:0.88rem;margin-bottom:12px;">Secret Passcode दर्ज करें।</p>
     <input id="passInput" type="password" placeholder="Enter Secret Passcode" />
-    <button class="btn-navy" id="unlockBtn" type="button" style="width:100%;margin-top:10px;padding:12px;">Unlock Command Center</button>
+    <button class="btn-navy" id="unlockBtn" type="button" style="width:100%;margin-top:10px;padding:12px;">Unlock Admin Portal</button>
     <p id="lockErr" style="color:#b91c1c;font-weight:800;margin-top:8px;"></p>
   </div>
 
   <div class="wrap" id="adminPanel">
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
-      <h1>SN School Quiz Command Center — Amit Kumar</h1>
-      <button class="btn-err" id="lockNowBtn" type="button">Lock Admin</button>
+      <div><h1>Admin Portal — SN School</h1><span class="ak-badge">Creator: Amit Kumar</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-navy" id="copyAdminPortalBtn" type="button">Copy Admin Portal Link</button>
+        <button class="btn-err" id="lockNowBtn" type="button">Lock Admin</button>
+      </div>
     </div>
-    <p style="color:#475569;font-size:0.88rem;margin-bottom:10px;">One-Click Publisher, Time/Date Control, Folder Archive, Lock/Open, Warning/Remove &amp; Quiz-wise Results</p>
+    <p id="adminPortalUrl" style="font-size:0.82rem;color:#475569;margin:6px 0 10px;word-break:break-all;"></p>
 
     <div class="row">
       <input id="folderName" placeholder="Folder Name (e.g., Ch5-9 Calculus)" />
@@ -48,7 +53,7 @@
       <select id="singleAttempt"><option value="true">Single Attempt Lock: ON</option><option value="false">Multiple Attempt: ON</option></select>
     </div>
 
-    <textarea id="rawQuiz" placeholder="QuizID: sn-c12-maths-ch5-6-24h&#10;Chapter: Continuity & Differentiability&#10;Exercise: Mock Set 2&#10;Duration: 1440&#10;सवाल | A | B | C | D | 2 | Step-by-step solution"></textarea>
+    <textarea id="rawQuiz" placeholder="QuizID: sn-c12-maths-ch5-6-24h&#10;Chapter: Continuity & Differentiability&#10;Exercise: Mock Set 2&#10;Duration: 1440&#10;English Q || हिंदी प्रश्न | A | B | C | D | 2 | Step-by-step solution"></textarea>
 
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
       <button class="btn-go" id="publishBtn" type="button">Go Live &amp; Save to Folder</button>
@@ -65,12 +70,12 @@
       <button class="btn-navy" id="applyTimeBtn" type="button">Update Quiz Time</button>
     </div>
 
-    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Saved Quiz Folders (Open / Lock / Delete)</h2>
+    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Completed &amp; Saved Quiz Folders (Lock / Unlock / Re-Open)</h2>
     <div id="foldersList" style="margin-top:8px;"></div>
 
     <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Live Student Monitoring (Warning &amp; Remove)</h2>
     <div class="row" style="margin-bottom:6px;">
-      <input id="customWarnMsg" placeholder="Custom चेतावनी / Message (e.g., कैमरा/स्क्रीन पर ध्यान दें)" />
+      <input id="customWarnMsg" placeholder="Custom चेतावनी / Message (e.g., टेस्ट पर ध्यान दें)" />
     </div>
     <div style="overflow:auto;"><table><thead><tr><th>Student</th><th>Roll</th><th>Status</th><th>Q</th><th>Attempted</th><th>Time</th><th>Alerts</th><th>Actions</th></tr></thead><tbody id="liveBody"></tbody></table></div>
 
@@ -86,25 +91,22 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, writeBatch, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    // Replace with your own SHA-256 hex digest (no plaintext passcode stored here)
     const ADMIN_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
-
     async function sha256(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
     const $ = (id) => document.getElementById(id);
-    if (sessionStorage.getItem("sn_admin_ok") === "1") { $("lockGate").style.display = "none"; $("adminPanel").style.display = "block"; }
+    $("adminPortalUrl").textContent = `Admin Portal URL: ${location.href}`;
+    $("copyAdminPortalBtn").onclick = async () => { await navigator.clipboard.writeText(location.href); $("pubStatus").textContent = "Admin Portal link copied!"; };
 
+    if (sessionStorage.getItem("sn_admin_ok") === "1") { $("lockGate").style.display = "none"; $("adminPanel").style.display = "block"; }
     $("unlockBtn").onclick = async () => {
-      const h = await sha256($("passInput").value);
-      if (h === ADMIN_PASS_HASH) {
+      if ((await sha256($("passInput").value)) === ADMIN_PASS_HASH) {
         sessionStorage.setItem("sn_admin_ok", "1");
         $("lockGate").style.display = "none"; $("adminPanel").style.display = "block";
-      } else {
-        $("lockErr").textContent = "गलत Passcode!";
-      }
+      } else $("lockErr").textContent = "गलत Passcode!";
     };
     $("lockNowBtn").onclick = () => { sessionStorage.removeItem("sn_admin_ok"); location.reload(); };
 
@@ -186,7 +188,7 @@
       const endMs = $("endDatetime").value ? new Date($("endDatetime").value).getTime() : 0;
       await setDoc(doc(db, "quizzes", quizId), {
         quizId, chapter, exercise, durationMinutes,
-        folder: $("folderName").value.trim() || "General",
+        folder: $("folderName").value.trim() || "Completed Quizzes",
         marksPerQuestion: Number($("marksPerQ").value) || 2,
         singleAttempt: $("singleAttempt").value === "true",
         windowEndsAt: endMs, isLocked: false,
@@ -221,9 +223,10 @@
     onSnapshot(collection(db, "quizzes"), (snap) => {
       const items = snap.docs.map(d => d.data());
       $("foldersList").innerHTML = items.map(q => `<div class="folder-item">
-        <div><b>[${q.folder || "General"}]</b> ${q.quizId} — ${q.chapter || ""} (${q.isLocked ? "LOCKED" : "OPEN"})</div>
+        <div><b>[${q.folder || "Completed Quizzes"}]</b> ${q.quizId} — ${q.chapter || ""} (${q.isLocked ? "LOCKED" : "UNLOCKED"})</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-navy" onclick="window.toggleLock('${q.quizId}', ${!q.isLocked})">${q.isLocked ? "Open Quiz" : "Lock Quiz"}</button>
+          <button class="btn-navy" onclick="window.toggleLock('${q.quizId}', ${!q.isLocked})">${q.isLocked ? "Unlock Quiz" : "Lock Quiz"}</button>
+          <button class="btn-warn" onclick="window.reopenAttempts('${q.quizId}')">Allow Re-Attempt</button>
           <button class="btn-go" onclick="window.selectMonitor('${q.quizId}')">Monitor &amp; Results</button>
           <button class="btn-err" onclick="window.deleteQuiz('${q.quizId}')">Delete</button>
         </div>
@@ -231,6 +234,10 @@
     });
 
     window.toggleLock = (qid, nextState) => setDoc(doc(db, "quizzes", qid), { isLocked: nextState }, { merge: true });
+    window.reopenAttempts = async (qid) => {
+      await setDoc(doc(db, "quizzes", qid), { singleAttempt: false, isLocked: false }, { merge: true });
+      $("pubStatus").textContent = `Re-attempt unlocked for ${qid}`;
+    };
     window.selectMonitor = (qid) => watchQuiz(qid);
     window.deleteQuiz = async (qid) => { await deleteDoc(doc(db, "quizzes", qid)); $("pubStatus").textContent = `Deleted quiz ${qid}`; };
     watchQuiz(currentQuizId);
