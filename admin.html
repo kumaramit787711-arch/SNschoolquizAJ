@@ -3,65 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One-Click Quiz Publisher — SN School</title>
+  <title>One-Click Quiz Publisher — S. N. School</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: #0f172a;
-      color: #fff;
+      font-family: "Segoe UI", system-ui, "Noto Sans Devanagari", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(255, 153, 51, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 10%, rgba(19, 136, 8, 0.18), transparent 38%),
+        #050811;
+      color: #f8fafc;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px 14px;
+      padding: 24px 14px 48px;
     }
-    .tricolor {
+    .tiranga {
       position: fixed; top: 0; left: 0; right: 0; height: 6px;
-      background: linear-gradient(90deg, #FF9933 33.3%, #FFFFFF 33.3% 66.6%, #138808 66.6%);
+      background: linear-gradient(90deg, #ff9933 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%);
+      z-index: 20;
     }
     .card {
-      width: 100%; max-width: 680px; margin-top: 24px;
-      background: #1e293b; border: 1px solid #334155;
-      border-radius: 18px; padding: 22px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      max-width: 780px; margin: 12px auto 0;
+      background: #111a2e; border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px; padding: 24px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
-    h1 { color: #fbbf24; font-size: 1.45rem; margin-bottom: 6px; }
-    p { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 14px; }
+    h1 { color: #facc15; font-size: 1.45rem; margin-bottom: 6px; }
+    .sub { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 14px; }
     textarea {
-      width: 100%; height: 290px; padding: 14px;
-      border-radius: 12px; border: 1.5px solid #475569;
-      background: #0f172a; color: #f8fafc;
-      font-size: 0.9rem; line-height: 1.5; resize: vertical;
-      margin-bottom: 14px;
+      width: 100%; height: 320px; padding: 14px; border-radius: 14px;
+      border: 1.5px solid #334155; background: #050811; color: #f8fafc;
+      font-size: 0.92rem; line-height: 1.55; resize: vertical;
     }
-    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    textarea:focus { outline: none; border-color: #facc15; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     button {
-      border: none; padding: 13px 20px; border-radius: 12px;
-      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      border: none; border-radius: 12px; padding: 12px 18px;
+      font-weight: 900; font-size: 0.95rem; cursor: pointer;
     }
-    #goLiveBtn { background: #16a34a; color: #fff; flex: 1; }
-    #copyBtn { background: #facc15; color: #0f172a; }
-    #status { margin-top: 14px; font-weight: 700; font-size: 0.95rem; }
+    #publishBtn { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; flex: 1; }
+    #copyBtn { background: linear-gradient(135deg, #fde047, #f59e0b); color: #050811; }
+    #clearBtn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+    #status { margin-top: 14px; font-weight: 800; }
     #linkBox {
-      margin-top: 12px; padding: 12px; border-radius: 10px;
-      background: #0f172a; border: 1.5px dashed #facc15;
-      word-break: break-all; display: none;
+      display: none; margin-top: 12px; padding: 12px 14px;
+      border-radius: 12px; background: #050811; border: 1.5px dashed #facc15;
+      word-break: break-all;
     }
-    #linkBox a { color: #93c5fd; font-weight: 700; }
+    #linkBox a { color: #7dd3fc; font-weight: 700; text-decoration: none; }
   </style>
 </head>
 <body>
-  <div class="tricolor"></div>
+  <div class="tiranga"></div>
   <div class="card">
     <h1>One-Click Quiz Publisher</h1>
-    <p>Gemini से आया text यहाँ paste करें और <b>Go Live & Make Link</b> दबाएँ।</p>
-    <textarea id="quizText" placeholder="QuizID: ch05-ex5_1&#10;Chapter: Continuity&#10;Exercise: Exercise 5.1&#10;Duration: 20&#10;यदि f(x)=2x हो तो f(2) क्या है? | 2 | 4 | 6 | 8 | 2"></textarea>
-    <div class="btns">
-      <button id="goLiveBtn" type="button">Go Live &amp; Make Link</button>
+    <p class="sub">S. N. Senior Secondary School, Nawalgarh • Gemini से आया text यहाँ paste करें और <b>Go Live &amp; Make Link</b> दबाएँ।</p>
+
+    <textarea id="rawInput" placeholder="QuizID: sn-c12-maths-ch10-24h&#10;Chapter: Vector Algebra&#10;Exercise: Board Mock&#10;Duration: 1440&#10;सवाल | विकल्प A | विकल्प B | विकल्प C | विकल्प D | 1"></textarea>
+
+    <div class="bar">
+      <button id="publishBtn" type="button">Go Live &amp; Make Link</button>
       <button id="copyBtn" type="button">Copy Link</button>
+      <button id="clearBtn" type="button">Clear</button>
     </div>
-    <div id="linkBox">Live Link: <a id="liveLink" href="#" target="_blank"></a></div>
+
+    <div id="linkBox">Live Student Link: <a id="liveUrl" href="#" target="_blank" rel="noopener"></a></div>
     <div id="status"></div>
   </div>
 
@@ -83,20 +88,26 @@
 
     const statusEl = document.getElementById("status");
     const linkBox = document.getElementById("linkBox");
-    const liveLink = document.getElementById("liveLink");
-    let generatedUrl = "";
+    const liveUrl = document.getElementById("liveUrl");
+    let generated = "";
 
-    document.getElementById("goLiveBtn").addEventListener("click", async () => {
-      const raw = document.getElementById("quizText").value.trim();
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("rawInput").value = "";
+      linkBox.style.display = "none";
+      statusEl.textContent = "";
+    });
+
+    document.getElementById("publishBtn").addEventListener("click", async () => {
+      const raw = document.getElementById("rawInput").value.trim();
       if (!raw) {
         statusEl.style.color = "#f87171";
-        statusEl.textContent = "कृपया पहले Quiz text paste करें।";
+        statusEl.textContent = "पहले Gemini से कॉपी किया गया Quiz text paste करें।";
         return;
       }
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       let quizId = "quiz-" + Date.now();
-      let chapter = "Maths Quiz";
+      let chapter = "Maths Mock";
       let exercise = "Live Test";
       let durationMinutes = 20;
       const questions = [];
@@ -107,7 +118,7 @@
         else if (/^Exercise\s*:/i.test(line)) exercise = line.split(":").slice(1).join(":").trim();
         else if (/^Duration\s*:/i.test(line)) durationMinutes = parseInt(line.split(":").slice(1).join(":").trim(), 10) || 20;
         else if (line.includes("|")) {
-          const parts = line.split("|").map(p => p.trim());
+          const parts = line.split("|").map((p) => p.trim());
           if (parts.length >= 6) {
             const correctIndex = Math.max(0, Math.min(3, (parseInt(parts[5], 10) || 1) - 1));
             questions.push({
@@ -122,35 +133,37 @@
 
       if (!questions.length) {
         statusEl.style.color = "#f87171";
-        statusEl.textContent = "कोई सही सवाल नहीं मिला (हर सवाल में 5 बार | होना चाहिए)।";
+        statusEl.textContent = "कोई मान्य सवाल नहीं मिला। हर सवाल में 5 बार '|' होना चाहिए।";
         return;
       }
 
       try {
         statusEl.style.color = "#facc15";
-        statusEl.textContent = "पब्लिश हो रहा है...";
+        statusEl.textContent = "Firestore में पब्लिश हो रहा है...";
+
         await setDoc(doc(db, "quizzes", quizId), {
           quizId, chapter, exercise, durationMinutes,
-          school: "SN Senior Secondary School, Nawalgarh",
+          school: "S. N. Senior Secondary School, Nawalgarh",
           author: "Amit Kumar",
           isLive: true,
+          questionCount: questions.length,
           updatedAt: serverTimestamp()
         });
 
         const batch = writeBatch(db);
         questions.forEach((q) => {
-          const qRef = doc(collection(db, "quizzes", quizId, "questions"), `q${q.order}`);
-          batch.set(qRef, q);
+          const ref = doc(collection(db, "quizzes", quizId, "questions"), `q${q.order}`);
+          batch.set(ref, q);
         });
         await batch.commit();
 
-        const baseUrl = location.href.replace(/\/admin\.html.*$/i, "/");
-        generatedUrl = `${baseUrl}?quiz=${encodeURIComponent(quizId)}`;
-        liveLink.href = generatedUrl;
-        liveLink.textContent = generatedUrl;
+        const base = location.href.replace(/\/admin\.html.*$/i, "/");
+        generated = `${base}?quiz=${encodeURIComponent(quizId)}`;
+        liveUrl.href = generated;
+        liveUrl.textContent = generated;
         linkBox.style.display = "block";
         statusEl.style.color = "#4ade80";
-        statusEl.textContent = `LIVE! ${questions.length} सवाल पब्लिश हो गए।`;
+        statusEl.textContent = `LIVE! ${questions.length} सवाल पब्लिश हो गए (ID: ${quizId})।`;
       } catch (err) {
         statusEl.style.color = "#f87171";
         statusEl.textContent = "Error: " + err.message;
@@ -158,14 +171,14 @@
     });
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
-      if (!generatedUrl) {
+      if (!generated) {
         statusEl.style.color = "#f87171";
         statusEl.textContent = "पहले Go Live & Make Link दबाएँ।";
         return;
       }
-      await navigator.clipboard.writeText(generatedUrl);
+      await navigator.clipboard.writeText(generated);
       statusEl.style.color = "#4ade80";
-      statusEl.textContent = "Link Copy हो गया!";
+      statusEl.textContent = "Link copy हो गया!";
     });
   </script>
 </body>
