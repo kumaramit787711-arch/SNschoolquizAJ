@@ -386,4 +386,190 @@
       if (!snap.exists()) { $("lobbyErr").textContent = "Quiz नहीं मिला।"; return; }
       meta = snap.data();
       if (meta.isLocked) { $("lobbyErr").textContent = "यह Quiz अभी Admin (Amit Kumar) द्वारा Lock है।"; return; }
-      if (meta.windowEndsAt && Date.now() > Number(meta.
+      if (meta.windowEndsAt && Date.now() > Number(meta.windowEndsAt)) { $("lobbyErr").textContent = "इस Quiz की समय-सीमा समाप्त हो गई है।"; return; }
+
+      const qSnap = await getDocs(collection(db, "quizzes", quizId, "questions"));
+      questions = qSnap.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
+      const marksPerQ = Number(meta.marksPerQuestion) || 2;
+      $("lobbyTitle").textContent = `${meta.chapter || "Live Test"} — ${meta.exercise || ""}`;
+      $("badgeMeta").textContent = `${questions.length} Q • ${meta.durationMinutes || 1440}m`;
+      $("statQ").textContent = questions.length;
+      $("statMarks").textContent = questions.length * marksPerQ;
+      $("statMin").textContent = meta.durationMinutes || 1440;
+      $("windowRule").textContent = `Auto-Off Limit: ${meta.durationMinutes || 1440}m`;
+      remainingSec = (Number(meta.durationMinutes) || 1440) * 60;
+      $("timerHud").textContent = `${fmt(remainingSec)} left`;
+
+      // Listen for teacher attention pings
+      onSnapshot(doc(db, "quizzes", quizId, "signals", "broadcast"), (s) => {
+        if (!s.exists()) return;
+        const d = s.data();
+        if (d.ts && d.ts > (window._pingSeen || 0) && (!d.targetRoll || d.targetRoll === $("stuRoll").value.trim())) {
+          window._pingSeen = d.ts;
+          playFanfare("alert");
+          toast(`Amit Kumar का संदेश: ${d.message || "कृपया टेस्ट पर ध्यान दें!"}`);
+          speak(d.message || "ध्यान दें, परीक्षा पर फोकस करें।");
+        }
+      });
+    }
+
+    async function syncLiveSession(status = "active") {
+      const roll = $("stuRoll").value.trim();
+      if (!roll) return;
+      sessionDocId = `${quizId}_${roll}`;
+      const attempted = Object.keys(answers).length;
+      await setDoc(doc(db, "quizzes", quizId, "liveSessions", sessionDocId), {
+        quizId, name: $("stuName").value.trim(), roll, className: $("stuClass").value,
+        status, currentQuestion: currentIdx + 1, attempted, total: questions.length,
+        elapsedSec, alerts, lastSeen: serverTimestamp()
+      }, { merge: true });
+    }
+
+    function renderPalette() {
+      $("palette").innerHTML = questions.map((_, i) => {
+        const cls = ["p-btn"];
+        if (i === currentIdx) cls.push("active");
+        else if (answers[i] !== undefined) cls.push("done");
+        else if (visited.has(i)) cls.push("skip");
+        return `<button class="${cls.join(" ")}" data-i="${i}" type="button">${i + 1}</button>`;
+      }).join("");
+      $("palette").querySelectorAll(".p-btn").forEach(b => b.onclick = () => { currentIdx = Number(b.dataset.i); renderQ(); });
+    }
+
+    function renderQ() {
+      visited.add(currentIdx);
+      const q = questions[currentIdx];
+      $("qBox").innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:800; font-size:0.85rem;">
+          <span class="pill" style="background:var(--navy); color:#fff;">Q${currentIdx + 1} / ${questions.length}</span>
+          <span class="pill">${meta.marksPerQuestion || 2} Marks</span>
+        </div>
+        <div style="font-weight:800; font-size:1.05rem; margin-bottom:10px; white-space:pre-line;">${q.question}</div>
+        ${(q.options || []).map((o, oi) => `
+          <button class="opt-btn ${answers[currentIdx] === oi ? "selected" : ""}" data-oi="${oi}" type="button">
+            <span class="pill">${String.fromCharCode(65 + oi)}</span><span>${o}</span>
+          </button>
+        `).join("")}
+      `;
+      $("qBox").querySelectorAll(".opt-btn").forEach(btn => {
+        btn.onclick = () => { answers[currentIdx] = Number(btn.dataset.oi); renderPalette(); renderQ(); syncLiveSession("active"); };
+      });
+      renderPalette();
+    }
+
+    $("fsBtn").onclick = () => document.documentElement.requestFullscreen?.().catch(() => {});
+    $("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "Sound ON" : "Sound OFF"; };
+    $("replayWelcomeBtn").onclick = () => speak(`शानदार स्वागत है, ${$("stuName").value.trim()}! आज हर प्रश्न को जोश के साथ फोड़ दो।`);
+
+    $("startBtn").onclick = async () => {
+      const name = $("stuName").value.trim(), roll = $("stuRoll").value.trim();
+      if (!name || !roll) { $("lobbyErr").textContent = "नाम और Roll No ज़रूरी है।"; return; }
+      if (meta.singleAttempt !== false) {
+        const prev = await getDoc(doc(db, "quizzes", quizId, "attempts", roll));
+        if (prev.exists()) { $("lobbyErr").textContent = "इस Roll No से attempt पहले ही हो चुका है।"; return; }
+      }
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      $("lobbyView").style.display = "none"; $("quizView").style.display = "block";
+      $("stuHud").textContent = `${name} | ${$("stuClass").value} | Roll: ${roll}`;
+      $("welcomeText").textContent = `शानदार स्वागत है, ${name}! (Welcome Champion!)`;
+      speak(`शानदार स्वागत है ${name}, आज हर प्रश्न को जोश के साथ फोड़ दो!`);
+      await syncLiveSession("logged_in");
+      renderQ();
+      timerId = setInterval(() => {
+        remainingSec--; elapsedSec++;
+        $("timerHud").textContent = `${fmt(remainingSec)} left`;
+        if (elapsedSec % 10 === 0) syncLiveSession("active");
+        if (remainingSec <= 0) submitNow(true);
+      }, 1000);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && $("quizView").style.display !== "none") {
+        alerts++; syncLiveSession("tab_switch_alert"); playFanfare("alert");
+      }
+    });
+
+    $("prevBtn").onclick = () => { if (currentIdx > 0) { currentIdx--; renderQ(); } };
+    $("nextBtn").onclick = () => { if (currentIdx < questions.length - 1) { currentIdx++; renderQ(); } };
+    $("skipBtn").onclick = () => { delete answers[currentIdx]; if (currentIdx < questions.length - 1) currentIdx++; renderQ(); };
+
+    $("openSubmitBtn").onclick = () => {
+      const att = Object.keys(answers).length;
+      $("mAtt").textContent = att; $("mLeft").textContent = questions.length - att; $("mViol").textContent = alerts;
+      $("submitModal").style.display = "flex";
+    };
+    $("cancelSubmitBtn").onclick = () => $("submitModal").style.display = "none";
+
+    async function submitNow(auto = false) {
+      $("submitModal").style.display = "none";
+      clearInterval(timerId);
+      const mpq = Number(meta.marksPerQuestion) || 2;
+      let correct = 0, wrong = 0, left = 0;
+      questions.forEach((q, i) => {
+        if (answers[i] === undefined) left++;
+        else if (answers[i] === Number(q.correctIndex)) correct++;
+        else wrong++;
+      });
+      const score = correct * mpq, maxScore = questions.length * mpq;
+      const pct = maxScore ? ((score / maxScore) * 100).toFixed(1) : "0.0";
+      const name = $("stuName").value.trim(), roll = $("stuRoll").value.trim();
+
+      $("quizView").style.display = "none"; $("resultView").style.display = "block";
+      $("finalScore").textContent = `${score}/${maxScore}`;
+      $("resultMotive").textContent = Number(pct) >= 80 ? "शानदार! Olympic Champion Level!" : "Himmat Mat Haaro! Neeche Diye Solutions Padh Kar Tayyari Majboot Karein!";
+      $("resultGrade").textContent = Number(pct) >= 80 ? "Gold / Distinction" : "Keep Practicing";
+      $("certStudent").textContent = name;
+      $("certSub").textContent = `${$("stuClass").value} | Roll No: ${roll} | ${meta.chapter || ""}`;
+      $("certScoreLine").textContent = `Score: ${score}/${maxScore} (${pct}%) • Time: ${fmt(elapsedSec)}`;
+      $("guidelinesText").textContent = Number(pct) >= 75
+        ? "Strong accuracy! अगली बार time-bound speed और multi-step calculus revision से 100% लक्ष्य रखें।"
+        : "हर गलत और छूटे प्रश्न का LHL/RHL या formula step कॉपी में लिखें; skip करने से पहले 20 सेकंड सोचें और अनुमान से बचें।";
+
+      renderSolutions("all");
+      celebrate();
+      speak(`बधाई हो ${name}, आपका स्कोर ${score} out of ${maxScore} है।`);
+
+      const record = { name, roll, className: $("stuClass").value, score, maxScore, pct: Number(pct), correct, wrong, left, elapsedSec, alerts, auto, submittedAt: serverTimestamp() };
+      await setDoc(doc(db, "quizzes", quizId, "attempts", roll), record);
+      await addDoc(collection(db, "quizzes", quizId, "submissions"), record);
+      await syncLiveSession("submitted");
+    }
+
+    $("confirmSubmitBtn").onclick = () => submitNow(false);
+    $("replayFxBtn").onclick = celebrate;
+    $("printCertBtn").onclick = () => window.print();
+    $("waShareBtn").onclick = () => open(`https://wa.me/?text=${encodeURIComponent(`${$("stuName").value} scored ${$("finalScore").textContent} in ${quizId} (SN School, Nawalgarh)`)}`, "_blank");
+
+    function renderSolutions(filter) {
+      const mpq = Number(meta.marksPerQuestion) || 2;
+      $("solutionsList").innerHTML = questions.map((q, i) => {
+        const picked = answers[i];
+        const status = picked === undefined ? "left" : (picked === Number(q.correctIndex) ? "correct" : "wrong");
+        if (filter !== "all" && status !== filter) return "";
+        return `<div class="sol-card">
+          <div style="font-weight:800; color:${status === "correct" ? "var(--ok)" : status === "wrong" ? "var(--err)" : "var(--warn)"};">
+            ${status.toUpperCase()} (${status === "correct" ? mpq : 0}/${mpq} Marks)
+          </div>
+          <div style="font-weight:800; margin:6px 0;">Q${i + 1}. ${q.question}</div>
+          <div>Your Answer: <b>${picked === undefined ? "Not Attempted" : q.options[picked]}</b></div>
+          <div>Correct Answer: <b>${q.options[q.correctIndex]}</b></div>
+          <div style="margin-top:6px; color:var(--muted);">${q.solution || "Step-by-step board method से हल करें।"}</div>
+        </div>`;
+      }).join("");
+    }
+    document.querySelectorAll(".filter-btn").forEach(b => b.onclick = () => renderSolutions(b.dataset.f));
+
+    $("toggleLeaderboardBtn").onclick = async () => {
+      const box = $("podiumBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+      const snap = await getDocs(collection(db, "quizzes", quizId, "submissions"));
+      const rows = snap.docs.map(d => d.data()).sort((a, b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
+      const medals = ["🥇 Gold", "🥈 Silver", "🥉 Bronze"];
+      $("podiumGrid").innerHTML = [0, 1, 2].map(i => `<div class="pod-card"><b>${medals[i]}</b><div>${rows[i]?.name || "-"}</div><small>${rows[i] ? rows[i].score + "/" + rows[i].maxScore : ""}</small></div>`).join("");
+      $("allRanks").innerHTML = rows.map((r, i) => `<div style="padding:6px 0; border-bottom:1px solid #e2e8f0;">#${i + 1} <b>${r.name}</b> (${r.roll}) — ${r.score}/${r.maxScore} (${r.pct}%)</div>`).join("");
+    };
+
+    loadQuiz();
+  </script>
+</body>
+</html>
