@@ -3,134 +3,228 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SN Senior Secondary School, Nawalgarh — Live Quiz Portal</title>
+  <title>S. N. Senior Secondary School, Nawalgarh — Live Quiz Portal</title>
   <style>
     :root {
-      --saffron: #FF9933;
+      --saffron: #ff9933;
+      --white: #ffffff;
       --green: #138808;
-      --navy: #0f172a;
-      --navy-mid: #1e293b;
+      --bg-0: #050811;
+      --bg-1: #0b1222;
+      --card: #111a2e;
+      --card-2: #17233d;
       --gold: #facc15;
-      --bg: #f4f7fb;
-      --text: #0f172a;
-      --muted: #475569;
-      --ok: #15803d;
-      --err: #b91c1c;
+      --gold-soft: rgba(250, 204, 21, 0.14);
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --line: rgba(148, 163, 184, 0.24);
+      --ok: #22c55e;
+      --err: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", system-ui, "Noto Sans Devanagari", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 153, 51, 0.16), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(19, 136, 8, 0.18), transparent 38%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      color: var(--ink);
       min-height: 100vh;
+      overflow-x: hidden;
     }
-    .tricolor {
+    .tiranga-bar {
       height: 6px;
-      background: linear-gradient(90deg, var(--saffron) 33.3%, #fff 33.3% 66.6%, var(--green) 66.6%);
-      position: sticky; top: 0; z-index: 20;
+      background: linear-gradient(90deg, var(--saffron) 0 33.33%, var(--white) 33.33% 66.66%, var(--green) 66.66% 100%);
+      position: sticky; top: 0; z-index: 50;
     }
     header {
-      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
-      color: #fff;
-      padding: 14px 16px;
-      position: sticky; top: 6px; z-index: 15;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      position: sticky; top: 6px; z-index: 40;
+      background: rgba(8, 14, 28, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
     }
-    .head-inner {
-      max-width: 920px; margin: 0 auto;
-      display: flex; flex-wrap: wrap; gap: 10px;
+    .head-wrap {
+      max-width: 980px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 12px;
       align-items: center; justify-content: space-between;
     }
-    .brand h1 { font-size: 1.08rem; color: var(--gold); }
-    .brand p { font-size: 0.82rem; color: #cbd5e1; }
-    .timer-pill {
-      background: #020617; border: 1.5px solid var(--gold);
-      color: var(--gold); padding: 7px 14px; border-radius: 999px;
-      font-weight: 800; font-size: 0.95rem;
+    .school-title { font-size: 1.05rem; font-weight: 900; color: var(--gold); letter-spacing: 0.2px; }
+    .school-sub { font-size: 0.82rem; color: var(--muted); }
+    .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      background: var(--card-2); border: 1.5px solid var(--gold);
+      color: var(--gold); padding: 6px 14px; border-radius: 999px;
+      font-weight: 800; font-size: 0.9rem;
     }
-    main { max-width: 920px; margin: 20px auto; padding: 0 14px 40px; }
-    .card {
-      background: #fff; border-radius: 16px; padding: 20px;
-      box-shadow: 0 8px 24px rgba(15,23,42,0.08);
-      margin-bottom: 16px; border: 1px solid #e2e8f0;
+    .pill.muted { border-color: var(--line); color: var(--ink); }
+    main { max-width: 980px; margin: 22px auto; padding: 0 14px 56px; }
+    .panel {
+      background: linear-gradient(180deg, var(--card), var(--bg-1));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: var(--gold-soft); border: 1px solid rgba(250, 204, 21, 0.45);
+      color: var(--gold); font-size: 0.78rem; font-weight: 800; margin-bottom: 10px;
+    }
+    h2 { font-size: 1.35rem; color: #fff; margin-bottom: 6px; }
+    .meta { color: var(--muted); font-size: 0.92rem; }
+    .grid-inputs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
     input {
-      flex: 1; min-width: 200px; padding: 11px 14px;
-      border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.95rem;
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid var(--line); background: var(--bg-0); color: #fff;
+      font-size: 0.95rem;
     }
+    input:focus { outline: none; border-color: var(--gold); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
     button {
-      border: none; border-radius: 10px; padding: 11px 18px;
-      font-weight: 800; font-size: 0.95rem; cursor: pointer;
+      border: none; border-radius: 12px; padding: 12px 20px;
+      font-weight: 900; font-size: 0.95rem; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
-    .btn-primary { background: var(--green); color: #fff; }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-gold { background: var(--gold); color: var(--navy); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-go { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #090d16; }
+    .btn-saffron { background: linear-gradient(135deg, #fb923c, #ea580c); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: #fff; border: 1px solid var(--line); }
+    .progress-wrap {
+      height: 8px; border-radius: 999px; background: var(--bg-0);
+      overflow: hidden; border: 1px solid var(--line); margin-bottom: 16px;
+    }
+    .progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--saffron), var(--gold), var(--green));
+      transition: width 0.25s ease;
+    }
     .q-card {
-      background: #fff; border-radius: 14px; padding: 18px;
-      margin-bottom: 14px; border: 1px solid #e2e8f0;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
     }
-    .q-title { font-weight: 800; margin-bottom: 10px; line-height: 1.5; }
+    .q-head { color: var(--gold); font-weight: 800; font-size: 0.85rem; margin-bottom: 6px; }
+    .q-text { font-size: 1.04rem; font-weight: 700; line-height: 1.55; margin-bottom: 12px; color: #fff; }
     .opt {
       display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; border: 1.5px solid #cbd5e1;
-      border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+      padding: 11px 14px; border-radius: 12px;
+      border: 1.5px solid var(--line); background: var(--bg-0);
+      margin-bottom: 8px; cursor: pointer; line-height: 1.45;
     }
-    .opt input { min-width: auto; width: auto; }
-    .result-box {
-      display: none; background: #fff; border-radius: 18px;
-      padding: 24px; border: 3px solid var(--gold); text-align: center;
+    .opt:hover { border-color: var(--gold); }
+    .opt input { width: auto; accent-color: var(--gold); }
+    .opt.correct { background: rgba(34, 197, 94, 0.16); border-color: var(--ok); color: #dcfce7; }
+    .opt.wrong { background: rgba(239, 68, 68, 0.16); border-color: var(--err); color: #fee2e2; }
+    .result-panel {
+      display: none; position: relative; overflow: hidden;
+      border: 2px solid var(--gold); text-align: center; padding: 28px 20px;
     }
-    .score { font-size: 2.2rem; font-weight: 900; color: var(--green); margin: 8px 0; }
-    .status { color: var(--muted); font-weight: 600; margin-top: 8px; }
-    .err { color: var(--err); font-weight: 700; }
+    .score-big {
+      font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 900;
+      color: var(--gold); margin: 10px 0 4px;
+    }
+    .motive {
+      display: inline-block; margin: 8px 0 14px; padding: 8px 16px;
+      border-radius: 999px; background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.5); color: #86efac; font-weight: 800;
+    }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      max-width: 540px; margin: 14px auto 18px;
+    }
+    .stat-box { background: var(--bg-0); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .stat-box strong { display: block; font-size: 1.25rem; color: #fff; }
+    .stat-box span { font-size: 0.78rem; color: var(--muted); }
+    .err-msg { color: #fca5a5; font-weight: 700; margin-top: 10px; }
+    #fxCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 90; display: none;
+    }
     @media print {
-      header, .tricolor, #quizArea, #startCard, .no-print { display: none !important; }
-      .result-box { display: block !important; box-shadow: none; }
+      .tiranga-bar, header, #startPanel, #quizPanel, .no-print, #fxCanvas { display: none !important; }
+      body { background: #fff; color: #0f172a; }
+      .panel, .result-panel {
+        display: block !important; background: #fff; color: #0f172a;
+        border: 4px solid #d97706; box-shadow: none;
+      }
+      .score-big { color: #15803d; }
+      .meta, .stat-box span { color: #334155; }
+      .stat-box { background: #f8fafc; border-color: #cbd5e1; }
     }
   </style>
 </head>
 <body>
-  <div class="tricolor"></div>
+  <canvas id="fxCanvas"></canvas>
+  <div class="tiranga-bar"></div>
+
   <header>
-    <div class="head-inner">
-      <div class="brand">
-        <h1>SN Senior Secondary School, Nawalgarh</h1>
-        <p id="quizMeta">Created by Amit Kumar • Live Quiz Portal</p>
+    <div class="head-wrap">
+      <div>
+        <div class="school-title">S. N. Senior Secondary School, Nawalgarh</div>
+        <div class="school-sub" id="headerMeta">Created by Amit Kumar • Live CBT Assessment</div>
       </div>
-      <div class="timer-pill" id="timer">00:00</div>
+      <div class="hud">
+        <div class="pill muted" id="qCounter">Q: 0/0</div>
+        <div class="pill" id="timerPill">00:00</div>
+      </div>
     </div>
   </header>
 
   <main>
-    <div class="card" id="startCard">
-      <h2 id="quizHeading">Quiz लोड हो रहा है...</h2>
-      <p class="status" id="loadStatus">Firestore से प्रश्न लाए जा रहे हैं।</p>
-      <div class="row">
-        <input id="studentName" type="text" placeholder="विद्यार्थी का पूरा नाम (Certificate के लिए)" />
-        <input id="studentRoll" type="text" placeholder="Roll No / Class" />
-        <button class="btn-primary" id="startBtn" type="button" disabled>Quiz शुरू करें</button>
-      </div>
-    </div>
+    <section class="panel" id="startPanel">
+      <div class="badge">RBSE / CBSE LIVE MOCK PORTAL</div>
+      <h2 id="quizTitle">Quiz लोड हो रहा है...</h2>
+      <p class="meta" id="quizSubtitle">Firestore से प्रश्न और समय-सीमा प्राप्त की जा रही है।</p>
 
-    <div id="quizArea" style="display:none;">
-      <div id="questionsList"></div>
-      <div class="card no-print">
-        <button class="btn-navy" id="submitBtn" type="button">Submit Quiz</button>
+      <div class="grid-inputs">
+        <input id="stuName" type="text" placeholder="विद्यार्थी का पूरा नाम *" autocomplete="name" />
+        <input id="stuRoll" type="text" placeholder="Roll No / Student ID *" />
+        <input id="stuClass" type="text" placeholder="Class / Section (जैसे 12 Science)" />
       </div>
-    </div>
 
-    <div class="result-box" id="resultBox">
-      <p style="font-weight:800; color:#FF9933;">CERTIFICATE OF ACHIEVEMENT</p>
-      <h2 id="certName" style="margin-top:6px;"></h2>
-      <p id="certMeta" class="status"></p>
-      <div class="score" id="scoreText"></div>
-      <p id="summaryText"></p>
-      <div class="row no-print" style="justify-content:center; margin-top:16px;">
-        <button class="btn-gold" type="button" onclick="window.print()">Print / Save Certificate</button>
-        <button class="btn-navy" id="reviewBtn" type="button">Answers देखें</button>
+      <div class="actions">
+        <button class="btn-go" id="startBtn" type="button" disabled>Test शुरू करें</button>
+        <button class="btn-ghost" id="soundToggle" type="button">Celebration Sound: ON</button>
       </div>
-    </div>
+      <div class="err-msg" id="startErr"></div>
+    </section>
+
+    <section id="quizPanel" style="display:none;">
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div id="questionsWrap"></div>
+      <div class="panel no-print">
+        <div class="actions" style="margin-top:0; justify-content:space-between; align-items:center;">
+          <span class="meta" id="answeredHint">0 / 0 प्रश्न हल किए गए</span>
+          <button class="btn-saffron" id="submitBtn" type="button">Submit Test</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel result-panel" id="resultPanel">
+      <div class="badge">CERTIFICATE OF MERIT • S. N. SCHOOL</div>
+      <h2 id="certName"></h2>
+      <p class="meta" id="certDetails"></p>
+      <div class="score-big" id="scoreLine"></div>
+      <div class="motive" id="motiveLine"></div>
+
+      <div class="stats-row">
+        <div class="stat-box"><strong id="statCorrect">0</strong><span>सही उत्तर</span></div>
+        <div class="stat-box"><strong id="statWrong">0</strong><span>गलत / छूटे</span></div>
+        <div class="stat-box"><strong id="statTime">0s</strong><span>लिया गया समय</span></div>
+      </div>
+
+      <p class="meta" id="saveStatus"></p>
+      <div class="actions no-print" style="justify-content:center;">
+        <button class="btn-gold" type="button" onclick="window.print()">Download / Print Certificate</button>
+        <button class="btn-go" id="reviewBtn" type="button">Solution Review देखें</button>
+        <button class="btn-ghost" id="replayFxBtn" type="button">Celebrate Again</button>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -149,146 +243,234 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const params = new URLSearchParams(location.search);
-    const quizId = params.get("quiz") || "sn-c12-maths-mega-40q-24h";
-
-    const headingEl = document.getElementById("quizHeading");
-    const metaEl = document.getElementById("quizMeta");
-    const statusEl = document.getElementById("loadStatus");
-    const startBtn = document.getElementById("startBtn");
-    const qListEl = document.getElementById("questionsList");
-    const timerEl = document.getElementById("timer");
-
+    const quizId = new URLSearchParams(location.search).get("quiz") || "sn-c12-maths-mega-40q-24h";
     let questions = [];
     let durationMin = 20;
-    let timerId = null;
     let remainingSec = 0;
+    let elapsedSec = 0;
+    let timerHandle = null;
+    let soundOn = true;
+    let submitted = false;
 
-    function formatTime(sec) {
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = sec % 60;
+    const $ = (id) => document.getElementById(id);
+
+    const fmtTime = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
       return h > 0
-        ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
-        : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
+        ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`
+        : `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    };
 
-    async function loadQuiz() {
+    function playFanfare() {
+      if (!soundOn) return;
       try {
-        const metaSnap = await getDoc(doc(db, "quizzes", quizId));
-        if (!metaSnap.exists()) {
-          headingEl.textContent = "Quiz नहीं मिला";
-          statusEl.className = "status err";
-          statusEl.textContent = `Quiz ID "${quizId}" Firestore में नहीं मिला। पहले admin.html से Publish करें।`;
-          return;
-        }
-        const meta = metaSnap.data();
-        durationMin = Number(meta.durationMinutes) || 20;
-        headingEl.textContent = `${meta.chapter || "Live Quiz"} — ${meta.exercise || ""}`;
-        metaEl.textContent = `${meta.school || "SN Senior Secondary School, Nawalgarh"} • ${durationMin} min`;
-
-        const qSnap = await getDocs(collection(db, "quizzes", quizId, "questions"));
-        questions = qSnap.docs
-          .map(d => d.data())
-          .sort((a, b) => (a.order || 0) - (b.order || 0));
-
-        if (!questions.length) {
-          statusEl.className = "status err";
-          statusEl.textContent = "इस Quiz में कोई प्रश्न नहीं मिला।";
-          return;
-        }
-
-        renderQuestions();
-        remainingSec = durationMin * 60;
-        timerEl.textContent = formatTime(remainingSec);
-        statusEl.textContent = `कुल प्रश्न: ${questions.length} • समय: ${durationMin} मिनट`;
-        startBtn.disabled = false;
-      } catch (e) {
-        headingEl.textContent = "लोड करने में समस्या";
-        statusEl.className = "status err";
-        statusEl.textContent = "Error: " + e.message;
-      }
-    }
-
-    function renderQuestions() {
-      qListEl.innerHTML = questions.map((q, idx) => `
-        <div class="q-card" id="qcard-${idx}">
-          <div class="q-title">Q${idx + 1}. ${q.question}</div>
-          ${(q.options || []).map((opt, oIdx) => `
-            <label class="opt" id="opt-${idx}-${oIdx}">
-              <input type="radio" name="q${idx}" value="${oIdx}" />
-              <span>${opt}</span>
-            </label>
-          `).join("")}
-        </div>
-      `).join("");
-    }
-
-    startBtn.addEventListener("click", () => {
-      const name = document.getElementById("studentName").value.trim();
-      if (!name) {
-        alert("कृपया पहले अपना नाम लिखें।");
-        return;
-      }
-      document.getElementById("startCard").style.display = "none";
-      document.getElementById("quizArea").style.display = "block";
-      timerId = setInterval(() => {
-        remainingSec--;
-        timerEl.textContent = formatTime(Math.max(0, remainingSec));
-        if (remainingSec <= 0) {
-          clearInterval(timerId);
-          submitQuiz(true);
-        }
-      }, 1000);
-    });
-
-    async function submitQuiz(auto = false) {
-      clearInterval(timerId);
-      let correct = 0;
-      questions.forEach((q, idx) => {
-        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
-        const val = chosen ? Number(chosen.value) : -1;
-        if (val === Number(q.correctIndex)) correct++;
-      });
-
-      const name = document.getElementById("studentName").value.trim() || "Student";
-      const roll = document.getElementById("studentRoll").value.trim();
-      const total = questions.length;
-      const pct = total ? ((correct / total) * 100).toFixed(1) : "0.0";
-
-      document.getElementById("quizArea").style.display = "none";
-      const resBox = document.getElementById("resultBox");
-      resBox.style.display = "block";
-      document.getElementById("certName").textContent = name;
-      document.getElementById("certMeta").textContent = `${roll ? "Roll/Class: " + roll + " • " : ""}Quiz: ${quizId}`;
-      document.getElementById("scoreText").textContent = `${correct} / ${total} (${pct}%)`;
-      document.getElementById("summaryText").textContent = auto ? "समय समाप्त होने पर स्वतः सबमिट हुआ।" : "आपका टेस्ट सफलतापूर्वक सबमिट हो गया है।";
-
-      try {
-        await addDoc(collection(db, "quizzes", quizId, "submissions"), {
-          name, roll, correct, total, percentage: Number(pct),
-          submittedAt: serverTimestamp()
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.11 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.11);
+          osc.stop(ctx.currentTime + i * 0.11 + 0.48);
         });
       } catch (_) {}
     }
 
-    document.getElementById("submitBtn").addEventListener("click", () => submitQuiz(false));
+    function launchCelebration() {
+      const canvas = $("fxCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = "block";
+      const colors = ["#ff9933", "#facc15", "#22c55e", "#38bdf8", "#ffffff"];
+      const particles = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 5,
+        size: 5 + Math.random() * 7,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
 
-    document.getElementById("reviewBtn").addEventListener("click", () => {
-      document.getElementById("quizArea").style.display = "block";
-      questions.forEach((q, idx) => {
-        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
-        const val = chosen ? Number(chosen.value) : -1;
-        const rightEl = document.getElementById(`opt-${idx}-${q.correctIndex}`);
-        if (rightEl) { rightEl.style.background = "#dcfce7"; rightEl.style.borderColor = "#15803d"; }
-        if (val !== -1 && val !== Number(q.correctIndex)) {
-          const wrongEl = document.getElementById(`opt-${idx}-${val}`);
-          if (wrongEl) { wrongEl.style.background = "#fee2e2"; wrongEl.style.borderColor = "#b91c1c"; }
-        }
+      let frames = 0;
+      const tick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 170) requestAnimationFrame(tick);
+        else canvas.style.display = "none";
+      };
+      tick();
+      playFanfare();
+    }
+
+    function updateProgress() {
+      let ans = 0;
+      questions.forEach((_, idx) => {
+        if (document.querySelector(`input[name="q${idx}"]:checked`)) ans++;
       });
+      $("answeredHint").textContent = `${ans} / ${questions.length} प्रश्न हल किए गए`;
+      $("qCounter").textContent = `Q: ${ans}/${questions.length}`;
+      $("progressBar").style.width = `${questions.length ? (ans / questions.length) * 100 : 0}%`;
+    }
+
+    function renderQuestions() {
+      $("questionsWrap").innerHTML = questions.map((q, idx) => `
+        <article class="q-card" id="qcard-${idx}">
+          <div class="q-head">प्रश्न ${idx + 1} / ${questions.length}</div>
+          <div class="q-text">${q.question}</div>
+          ${(q.options || []).map((opt, oIdx) => `
+            <label class="opt" id="opt-${idx}-${oIdx}">
+              <input type="radio" name="q${idx}" value="${oIdx}" />
+              <span><b>${String.fromCharCode(65 + oIdx)}.</b>${opt}</span>
+            </label>
+          `).join("")}
+        </article>
+      `).join("");
+      $("questionsWrap").addEventListener("change", updateProgress);
+      updateProgress();
+    }
+
+    async function init() {
+      try {
+        const snap = await getDoc(doc(db, "quizzes", quizId));
+        if (!snap.exists()) {
+          $("quizTitle").textContent = "Quiz नहीं मिला";
+          $("startErr").textContent = `Quiz ID "${quizId}" Firestore में उपलब्ध नहीं है।`;
+          return;
+        }
+        const meta = snap.data();
+        durationMin = Number(meta.durationMinutes) || 20;
+        $("quizTitle").textContent = `${meta.chapter || "Live Mock Test"} — ${meta.exercise || ""}`;
+        $("quizSubtitle").textContent = `कुल प्रश्न लोड हो रहे हैं • समय: ${durationMin} मिनट • ID: ${quizId}`;
+        $("headerMeta").textContent = `${meta.school || "S. N. Senior Secondary School, Nawalgarh"} • ${meta.author || "Amit Kumar"}`;
+
+        const qSnap = await getDocs(collection(db, "quizzes", quizId, "questions"));
+        questions = qSnap.docs.map((d) => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
+        if (!questions.length) {
+          $("startErr").textContent = "इस Quiz में कोई प्रश्न नहीं मिला।";
+          return;
+        }
+        renderQuestions();
+        remainingSec = durationMin * 60;
+        $("timerPill").textContent = fmtTime(remainingSec);
+        $("quizSubtitle").textContent = `कुल प्रश्न: ${questions.length} • समय: ${durationMin} मिनट • 100% CBT Mode`;
+        $("startBtn").disabled = false;
+      } catch (err) {
+        $("startErr").textContent = "Error: " + err.message;
+      }
+    }
+
+    $("soundToggle").addEventListener("click", () => {
+      soundOn = !soundOn;
+      $("soundToggle").textContent = `Celebration Sound: ${soundOn ? "ON" : "OFF"}`;
     });
 
-    loadQuiz();
+    $("startBtn").addEventListener("click", () => {
+      const name = $("stuName").value.trim();
+      const roll = $("stuRoll").value.trim();
+      if (!name || !roll) {
+        $("startErr").textContent = "कृपया विद्यार्थी का नाम और Roll No / Student ID भरें।";
+        return;
+      }
+      $("startPanel").style.display = "none";
+      $("quizPanel").style.display = "block";
+      timerHandle = setInterval(() => {
+        remainingSec--;
+        elapsedSec++;
+        $("timerPill").textContent = fmtTime(remainingSec);
+        if (remainingSec <= 0) finishQuiz(true);
+      }, 1000);
+    });
+
+    async function finishQuiz(auto = false) {
+      if (submitted) return;
+      submitted = true;
+      clearInterval(timerHandle);
+
+      let correct = 0;
+      questions.forEach((q, idx) => {
+        const picked = document.querySelector(`input[name="q${idx}"]:checked`);
+        const val = picked ? Number(picked.value) : -1;
+        if (val === Number(q.correctIndex)) correct++;
+      });
+
+      const total = questions.length;
+      const wrong = total - correct;
+      const pct = total ? ((correct / total) * 100).toFixed(1) : "0.0";
+      const name = $("stuName").value.trim();
+      const roll = $("stuRoll").value.trim();
+      const cls = $("stuClass").value.trim();
+
+      let motive = "शानदार प्रदर्शन! बोर्ड परीक्षा के लिए यही आत्मविश्वास बनाए रखें।";
+      if (Number(pct) < 50) motive = "अच्छी शुरुआत! हर गलत प्रश्न को दोहराएँ, अगला स्कोर ज़रूर चमकेगा।";
+      else if (Number(pct) < 80) motive = "बहुत बढ़िया! थोड़े से अभ्यास से आप 90%+ क्लब में पहुँच सकते हैं।";
+
+      $("quizPanel").style.display = "none";
+      $("resultPanel").style.display = "block";
+      $("certName").textContent = name;
+      $("certDetails").textContent = `Roll/ID: ${roll}${cls ? " • Class: " + cls : ""} • Quiz: ${quizId}`;
+      $("scoreLine").textContent = `${correct} / ${total} (${pct}%)`;
+      $("motiveLine").textContent = motive;
+      $("statCorrect").textContent = String(correct);
+      $("statWrong").textContent = String(wrong);
+      $("statTime").textContent = fmtTime(elapsedSec);
+
+      launchCelebration();
+
+      try {
+        await addDoc(collection(db, "quizzes", quizId, "submissions"), {
+          name, roll, className: cls, correct, total,
+          percentage: Number(pct), elapsedSec, autoSubmitted: auto,
+          submittedAt: serverTimestamp()
+        });
+        $("saveStatus").textContent = "आपका परिणाम Firestore में सुरक्षित रूप से दर्ज हो गया है।";
+      } catch (err) {
+        $("saveStatus").textContent = "नोट: स्कोर लोकल दिख रहा है (" + err.message + ")";
+      }
+    }
+
+    $("submitBtn").addEventListener("click", () => finishQuiz(false));
+    $("replayFxBtn").addEventListener("click", launchCelebration);
+
+    $("reviewBtn").addEventListener("click", () => {
+      $("quizPanel").style.display = "block";
+      questions.forEach((q, idx) => {
+        const picked = document.querySelector(`input[name="q${idx}"]:checked`);
+        const val = picked ? Number(picked.value) : -1;
+        const right = $(`opt-${idx}-${q.correctIndex}`);
+        if (right) right.classList.add("correct");
+        if (val !== -1 && val !== Number(q.correctIndex)) {
+          const wrong = $(`opt-${idx}-${val}`);
+          if (wrong) wrong.classList.add("wrong");
+        }
+      });
+      $("quizPanel").scrollIntoView({ behavior: "smooth" });
+    });
+
+    init();
   </script>
 </body>
 </html>
