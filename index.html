@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SN Senior Secondary School, Nawalgarh — Live Quiz Portal</title>
+  <style>
+    :root {
+      --saffron: #FF9933;
+      --green: #138808;
+      --navy: #0f172a;
+      --navy-mid: #1e293b;
+      --gold: #facc15;
+      --bg: #f4f7fb;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .tricolor {
+      height: 6px;
+      background: linear-gradient(90deg, var(--saffron) 33.3%, #fff 33.3% 66.6%, var(--green) 66.6%);
+      position: sticky; top: 0; z-index: 20;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky; top: 6px; z-index: 15;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    }
+    .head-inner {
+      max-width: 920px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    .brand h1 { font-size: 1.08rem; color: var(--gold); }
+    .brand p { font-size: 0.82rem; color: #cbd5e1; }
+    .timer-pill {
+      background: #020617; border: 1.5px solid var(--gold);
+      color: var(--gold); padding: 7px 14px; border-radius: 999px;
+      font-weight: 800; font-size: 0.95rem;
+    }
+    main { max-width: 920px; margin: 20px auto; padding: 0 14px 40px; }
+    .card {
+      background: #fff; border-radius: 16px; padding: 20px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+      margin-bottom: 16px; border: 1px solid #e2e8f0;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    input {
+      flex: 1; min-width: 200px; padding: 11px 14px;
+      border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 0.95rem;
+    }
+    button {
+      border: none; border-radius: 10px; padding: 11px 18px;
+      font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .q-card {
+      background: #fff; border-radius: 14px; padding: 18px;
+      margin-bottom: 14px; border: 1px solid #e2e8f0;
+    }
+    .q-title { font-weight: 800; margin-bottom: 10px; line-height: 1.5; }
+    .opt {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+    }
+    .opt input { min-width: auto; width: auto; }
+    .result-box {
+      display: none; background: #fff; border-radius: 18px;
+      padding: 24px; border: 3px solid var(--gold); text-align: center;
+    }
+    .score { font-size: 2.2rem; font-weight: 900; color: var(--green); margin: 8px 0; }
+    .status { color: var(--muted); font-weight: 600; margin-top: 8px; }
+    .err { color: var(--err); font-weight: 700; }
+    @media print {
+      header, .tricolor, #quizArea, #startCard, .no-print { display: none !important; }
+      .result-box { display: block !important; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tricolor"></div>
+  <header>
+    <div class="head-inner">
+      <div class="brand">
+        <h1>SN Senior Secondary School, Nawalgarh</h1>
+        <p id="quizMeta">Created by Amit Kumar • Live Quiz Portal</p>
+      </div>
+      <div class="timer-pill" id="timer">00:00</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card" id="startCard">
+      <h2 id="quizHeading">Quiz लोड हो रहा है...</h2>
+      <p class="status" id="loadStatus">Firestore से प्रश्न लाए जा रहे हैं।</p>
+      <div class="row">
+        <input id="studentName" type="text" placeholder="विद्यार्थी का पूरा नाम (Certificate के लिए)" />
+        <input id="studentRoll" type="text" placeholder="Roll No / Class" />
+        <button class="btn-primary" id="startBtn" type="button" disabled>Quiz शुरू करें</button>
+      </div>
+    </div>
+
+    <div id="quizArea" style="display:none;">
+      <div id="questionsList"></div>
+      <div class="card no-print">
+        <button class="btn-navy" id="submitBtn" type="button">Submit Quiz</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <p style="font-weight:800; color:#FF9933;">CERTIFICATE OF ACHIEVEMENT</p>
+      <h2 id="certName" style="margin-top:6px;"></h2>
+      <p id="certMeta" class="status"></p>
+      <div class="score" id="scoreText"></div>
+      <p id="summaryText"></p>
+      <div class="row no-print" style="justify-content:center; margin-top:16px;">
+        <button class="btn-gold" type="button" onclick="window.print()">Print / Save Certificate</button>
+        <button class="btn-navy" id="reviewBtn" type="button">Answers देखें</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCnBAjTouivV0pko7fshMe7zsSaTcWkn4s",
+      authDomain: "sn-school-quiz-aj.firebaseapp.com",
+      projectId: "sn-school-quiz-aj",
+      storageBucket: "sn-school-quiz-aj.firebasestorage.app",
+      messagingSenderId: "893429105203",
+      appId: "1:893429105203:web:ee665e19370e56b27cf9946",
+      measurementId: "G-SRY7RD2M25"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(location.search);
+    const quizId = params.get("quiz") || "sn-c12-maths-mega-40q-24h";
+
+    const headingEl = document.getElementById("quizHeading");
+    const metaEl = document.getElementById("quizMeta");
+    const statusEl = document.getElementById("loadStatus");
+    const startBtn = document.getElementById("startBtn");
+    const qListEl = document.getElementById("questionsList");
+    const timerEl = document.getElementById("timer");
+
+    let questions = [];
+    let durationMin = 20;
+    let timerId = null;
+    let remainingSec = 0;
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+        : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    async function loadQuiz() {
+      try {
+        const metaSnap = await getDoc(doc(db, "quizzes", quizId));
+        if (!metaSnap.exists()) {
+          headingEl.textContent = "Quiz नहीं मिला";
+          statusEl.className = "status err";
+          statusEl.textContent = `Quiz ID "${quizId}" Firestore में नहीं मिला। पहले admin.html से Publish करें।`;
+          return;
+        }
+        const meta = metaSnap.data();
+        durationMin = Number(meta.durationMinutes) || 20;
+        headingEl.textContent = `${meta.chapter || "Live Quiz"} — ${meta.exercise || ""}`;
+        metaEl.textContent = `${meta.school || "SN Senior Secondary School, Nawalgarh"} • ${durationMin} min`;
+
+        const qSnap = await getDocs(collection(db, "quizzes", quizId, "questions"));
+        questions = qSnap.docs
+          .map(d => d.data())
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+        if (!questions.length) {
+          statusEl.className = "status err";
+          statusEl.textContent = "इस Quiz में कोई प्रश्न नहीं मिला।";
+          return;
+        }
+
+        renderQuestions();
+        remainingSec = durationMin * 60;
+        timerEl.textContent = formatTime(remainingSec);
+        statusEl.textContent = `कुल प्रश्न: ${questions.length} • समय: ${durationMin} मिनट`;
+        startBtn.disabled = false;
+      } catch (e) {
+        headingEl.textContent = "लोड करने में समस्या";
+        statusEl.className = "status err";
+        statusEl.textContent = "Error: " + e.message;
+      }
+    }
+
+    function renderQuestions() {
+      qListEl.innerHTML = questions.map((q, idx) => `
+        <div class="q-card" id="qcard-${idx}">
+          <div class="q-title">Q${idx + 1}. ${q.question}</div>
+          ${(q.options || []).map((opt, oIdx) => `
+            <label class="opt" id="opt-${idx}-${oIdx}">
+              <input type="radio" name="q${idx}" value="${oIdx}" />
+              <span>${opt}</span>
+            </label>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    startBtn.addEventListener("click", () => {
+      const name = document.getElementById("studentName").value.trim();
+      if (!name) {
+        alert("कृपया पहले अपना नाम लिखें।");
+        return;
+      }
+      document.getElementById("startCard").style.display = "none";
+      document.getElementById("quizArea").style.display = "block";
+      timerId = setInterval(() => {
+        remainingSec--;
+        timerEl.textContent = formatTime(Math.max(0, remainingSec));
+        if (remainingSec <= 0) {
+          clearInterval(timerId);
+          submitQuiz(true);
+        }
+      }, 1000);
+    });
+
+    async function submitQuiz(auto = false) {
+      clearInterval(timerId);
+      let correct = 0;
+      questions.forEach((q, idx) => {
+        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+        const val = chosen ? Number(chosen.value) : -1;
+        if (val === Number(q.correctIndex)) correct++;
+      });
+
+      const name = document.getElementById("studentName").value.trim() || "Student";
+      const roll = document.getElementById("studentRoll").value.trim();
+      const total = questions.length;
+      const pct = total ? ((correct / total) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("quizArea").style.display = "none";
+      const resBox = document.getElementById("resultBox");
+      resBox.style.display = "block";
+      document.getElementById("certName").textContent = name;
+      document.getElementById("certMeta").textContent = `${roll ? "Roll/Class: " + roll + " • " : ""}Quiz: ${quizId}`;
+      document.getElementById("scoreText").textContent = `${correct} / ${total} (${pct}%)`;
+      document.getElementById("summaryText").textContent = auto ? "समय समाप्त होने पर स्वतः सबमिट हुआ।" : "आपका टेस्ट सफलतापूर्वक सबमिट हो गया है।";
+
+      try {
+        await addDoc(collection(db, "quizzes", quizId, "submissions"), {
+          name, roll, correct, total, percentage: Number(pct),
+          submittedAt: serverTimestamp()
+        });
+      } catch (_) {}
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", () => submitQuiz(false));
+
+    document.getElementById("reviewBtn").addEventListener("click", () => {
+      document.getElementById("quizArea").style.display = "block";
+      questions.forEach((q, idx) => {
+        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+        const val = chosen ? Number(chosen.value) : -1;
+        const rightEl = document.getElementById(`opt-${idx}-${q.correctIndex}`);
+        if (rightEl) { rightEl.style.background = "#dcfce7"; rightEl.style.borderColor = "#15803d"; }
+        if (val !== -1 && val !== Number(q.correctIndex)) {
+          const wrongEl = document.getElementById(`opt-${idx}-${val}`);
+          if (wrongEl) { wrongEl.style.background = "#fee2e2"; wrongEl.style.borderColor = "#b91c1c"; }
+        }
+      });
+    });
+
+    loadQuiz();
+  </script>
+</body>
+</html>
