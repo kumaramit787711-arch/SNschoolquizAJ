@@ -10,7 +10,7 @@
     body { font-family:"Segoe UI",system-ui,"Noto Sans Devanagari",sans-serif; background:var(--bg); padding:14px; }
     .ak-badge { display:inline-block; padding:4px 12px; border-radius:999px; background:linear-gradient(90deg,#ff8c1a,#14287a,#138808); color:#fff; font-weight:900; border:2px solid #facc15; }
     .lock-box { max-width:420px; margin:70px auto; background:#fff; border-radius:18px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:24px; text-align:center; box-shadow:0 14px 34px rgba(15,23,42,0.16); }
-    .wrap { display:none; max-width:1000px; margin:0 auto; background:#fff; border-radius:16px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:18px; box-shadow:0 12px 30px rgba(15,23,42,0.12); }
+    .wrap { display:none; max-width:1020px; margin:0 auto; background:#fff; border-radius:16px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:18px; box-shadow:0 12px 30px rgba(15,23,42,0.12); }
     h1 { color:var(--navy); font-size:1.35rem; }
     .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:12px 0; }
     input, textarea, select { width:100%; padding:10px; border-radius:10px; border:1.5px solid #94a3b8; font-size:0.92rem; }
@@ -30,7 +30,6 @@
   <div class="lock-box" id="lockGate">
     <div class="ak-badge" style="margin-bottom:8px;">Amit Kumar</div>
     <h2 style="color:var(--navy);margin-bottom:6px;">Admin Portal Lock</h2>
-    <p style="color:#475569;font-size:0.88rem;margin-bottom:12px;">Secret Passcode दर्ज करें।</p>
     <input id="passInput" type="password" placeholder="Enter Secret Passcode" />
     <button class="btn-navy" id="unlockBtn" type="button" style="width:100%;margin-top:10px;padding:12px;">Unlock Admin Portal</button>
     <p id="lockErr" style="color:#b91c1c;font-weight:800;margin-top:8px;"></p>
@@ -47,13 +46,13 @@
     <p id="adminPortalUrl" style="font-size:0.82rem;color:#475569;margin:6px 0 10px;word-break:break-all;"></p>
 
     <div class="row">
-      <input id="folderName" placeholder="Folder Name (e.g., Ch5-9 Calculus)" />
+      <input id="folderName" placeholder="Folder Name (e.g., Completed Quizzes)" />
       <input id="marksPerQ" type="number" value="2" placeholder="Marks / Question" />
       <input id="endDatetime" type="datetime-local" />
       <select id="singleAttempt"><option value="true">Single Attempt Lock: ON</option><option value="false">Multiple Attempt: ON</option></select>
     </div>
 
-    <textarea id="rawQuiz" placeholder="QuizID: sn-c12-maths-ch5-6-24h&#10;Chapter: Continuity & Differentiability&#10;Exercise: Mock Set 2&#10;Duration: 1440&#10;English Q || हिंदी प्रश्न | A | B | C | D | 2 | Step-by-step solution"></textarea>
+    <textarea id="rawQuiz" placeholder="QuizID: sn-c12-maths-ch5-6-24h&#10;Chapter: Continuity & Differentiability&#10;Exercise: Mock Set 2&#10;Duration: 1440&#10;English Question || हिंदी प्रश्न | Option A | Option B | Option C | Option D | 2 | Step-by-step solution"></textarea>
 
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
       <button class="btn-go" id="publishBtn" type="button">Go Live &amp; Save to Folder</button>
@@ -70,13 +69,14 @@
       <button class="btn-navy" id="applyTimeBtn" type="button">Update Quiz Time</button>
     </div>
 
-    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Completed &amp; Saved Quiz Folders (Lock / Unlock / Re-Open)</h2>
+    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Completed Quizzes Folder (Lock / Unlock / Re-Open)</h2>
+    <div id="completedFoldersList" style="margin-top:8px;"></div>
+
+    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">All Quiz Folders</h2>
     <div id="foldersList" style="margin-top:8px;"></div>
 
     <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Live Student Monitoring (Warning &amp; Remove)</h2>
-    <div class="row" style="margin-bottom:6px;">
-      <input id="customWarnMsg" placeholder="Custom चेतावनी / Message (e.g., टेस्ट पर ध्यान दें)" />
-    </div>
+    <div class="row" style="margin-bottom:6px;"><input id="customWarnMsg" placeholder="Custom चेतावनी / Message" /></div>
     <div style="overflow:auto;"><table><thead><tr><th>Student</th><th>Roll</th><th>Status</th><th>Q</th><th>Attempted</th><th>Time</th><th>Alerts</th><th>Actions</th></tr></thead><tbody id="liveBody"></tbody></table></div>
 
     <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Quiz-wise Results (<span id="activeResultQuiz"></span>)</h2>
@@ -92,10 +92,7 @@
     import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, writeBatch, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const ADMIN_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
-    async function sha256(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-    }
+    async function sha256(str) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join(""); }
 
     const $ = (id) => document.getElementById(id);
     $("adminPortalUrl").textContent = `Admin Portal URL: ${location.href}`;
@@ -103,10 +100,8 @@
 
     if (sessionStorage.getItem("sn_admin_ok") === "1") { $("lockGate").style.display = "none"; $("adminPanel").style.display = "block"; }
     $("unlockBtn").onclick = async () => {
-      if ((await sha256($("passInput").value)) === ADMIN_PASS_HASH) {
-        sessionStorage.setItem("sn_admin_ok", "1");
-        $("lockGate").style.display = "none"; $("adminPanel").style.display = "block";
-      } else $("lockErr").textContent = "गलत Passcode!";
+      if ((await sha256($("passInput").value)) === ADMIN_PASS_HASH) { sessionStorage.setItem("sn_admin_ok", "1"); $("lockGate").style.display = "none"; $("adminPanel").style.display = "block"; }
+      else $("lockErr").textContent = "गलत Passcode!";
     };
     $("lockNowBtn").onclick = () => { sessionStorage.removeItem("sn_admin_ok"); location.reload(); };
 
@@ -123,20 +118,10 @@
     let currentQuizId = "sn-c12-maths-mega-40q-24h", generatedUrl = "", unsubLive = null, unsubRes = null;
 
     function watchQuiz(qid) {
-      currentQuizId = qid;
-      $("activeResultQuiz").textContent = qid;
+      currentQuizId = qid; $("activeResultQuiz").textContent = qid;
       unsubLive?.(); unsubRes?.();
       unsubLive = onSnapshot(collection(db, "quizzes", qid, "liveSessions"), (snap) => {
-        const rows = snap.docs.map(d => d.data());
-        $("liveBody").innerHTML = rows.map(r => `<tr>
-          <td>${r.name || ""}</td><td>${r.roll || ""}</td><td>${r.status || ""}</td>
-          <td>${r.currentQuestion || 0}/${r.total || 0}</td><td>${r.attempted || 0}</td>
-          <td>${r.elapsedSec || 0}s</td><td>${r.alerts || 0}</td>
-          <td style="display:flex;gap:4px;flex-wrap:wrap;">
-            <button class="btn-warn" onclick="window.warnRoll('${r.roll}')">Warn</button>
-            <button class="btn-err" onclick="window.removeRoll('${r.roll}')">Remove</button>
-          </td>
-        </tr>`).join("");
+        $("liveBody").innerHTML = snap.docs.map(d => d.data()).map(r => `<tr><td>${r.name||""}</td><td>${r.roll||""}</td><td>${r.status||""}</td><td>${r.currentQuestion||0}/${r.total||0}</td><td>${r.attempted||0}</td><td>${r.elapsedSec||0}s</td><td>${r.alerts||0}</td><td style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn-warn" onclick="window.warnRoll('${r.roll}')">Warn</button><button class="btn-err" onclick="window.removeRoll('${r.roll}')">Remove</button></td></tr>`).join("");
       });
       unsubRes = onSnapshot(collection(db, "quizzes", qid, "submissions"), (snap) => {
         const rows = snap.docs.map(d => d.data()).sort((a,b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
@@ -144,23 +129,9 @@
       });
     }
 
-    window.warnRoll = async (targetRoll) => {
-      const msg = $("customWarnMsg").value.trim() || `Roll ${targetRoll}: कृपया टेस्ट पर ध्यान दें!`;
-      await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "warn", targetRoll, message: msg, ts: Date.now() });
-      $("pubStatus").textContent = `चेतावनी भेजी गई: Roll ${targetRoll}`;
-    };
-
-    window.removeRoll = async (targetRoll) => {
-      await setDoc(doc(db, "quizzes", currentQuizId, "removedRolls", targetRoll), { removedAt: serverTimestamp() });
-      await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "remove", targetRoll, message: "Admin द्वारा आपको Quiz से हटा दिया गया है।", ts: Date.now() });
-      $("pubStatus").textContent = `Student removed: Roll ${targetRoll}`;
-    };
-
-    $("pingAllBtn").onclick = async () => {
-      const msg = $("customWarnMsg").value.trim() || "Amit Kumar: सभी विद्यार्थी समय और प्रश्नों पर ध्यान दें!";
-      await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "warn", targetRoll: "", message: msg, ts: Date.now() });
-      $("pubStatus").textContent = "सभी विद्यार्थियों को alert भेजा गया।";
-    };
+    window.warnRoll = async (targetRoll) => { await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "warn", targetRoll, message: $("customWarnMsg").value.trim() || `Roll ${targetRoll}: कृपया टेस्ट पर ध्यान दें!`, ts: Date.now() }); $("pubStatus").textContent = `चेतावनी भेजी गई: Roll ${targetRoll}`; };
+    window.removeRoll = async (targetRoll) => { await setDoc(doc(db, "quizzes", currentQuizId, "removedRolls", targetRoll), { removedAt: serverTimestamp() }); await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "remove", targetRoll, message: "Admin द्वारा हटाया गया।", ts: Date.now() }); $("pubStatus").textContent = `Removed: Roll ${targetRoll}`; };
+    $("pingAllBtn").onclick = async () => { await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "warn", targetRoll: "", message: $("customWarnMsg").value.trim() || "Amit Kumar: सभी विद्यार्थी ध्यान दें!", ts: Date.now() }); $("pubStatus").textContent = "सभी विद्यार्थियों को alert भेजा गया।"; };
 
     $("applyTimeBtn").onclick = async () => {
       const patch = {};
@@ -186,58 +157,27 @@
       }
       if (!qs.length) { $("pubStatus").textContent = "सही format में सवाल नहीं मिले।"; return; }
       const endMs = $("endDatetime").value ? new Date($("endDatetime").value).getTime() : 0;
-      await setDoc(doc(db, "quizzes", quizId), {
-        quizId, chapter, exercise, durationMinutes,
-        folder: $("folderName").value.trim() || "Completed Quizzes",
-        marksPerQuestion: Number($("marksPerQ").value) || 2,
-        singleAttempt: $("singleAttempt").value === "true",
-        windowEndsAt: endMs, isLocked: false,
-        school: "SN Senior Secondary School, Nawalgarh", author: "Amit Kumar", updatedAt: serverTimestamp()
-      });
-      const batch = writeBatch(db);
-      qs.forEach(q => batch.set(doc(collection(db, "quizzes", quizId, "questions"), `q${q.order}`), q));
-      await batch.commit();
+      await setDoc(doc(db, "quizzes", quizId), { quizId, chapter, exercise, durationMinutes, folder: $("folderName").value.trim() || "General", marksPerQuestion: Number($("marksPerQ").value) || 2, singleAttempt: $("singleAttempt").value === "true", windowEndsAt: endMs, isLocked: false, status: "live", school: "SN Senior Secondary School, Nawalgarh", author: "Amit Kumar", updatedAt: serverTimestamp() });
+      const batch = writeBatch(db); qs.forEach(q => batch.set(doc(collection(db, "quizzes", quizId, "questions"), `q${q.order}`), q)); await batch.commit();
       generatedUrl = `${location.href.replace(/\/admin\.html.*$/i, "/")}?quiz=${encodeURIComponent(quizId)}`;
-      $("liveLinkOut").textContent = generatedUrl;
-      $("pubStatus").textContent = `LIVE! ${qs.length} सवाल पब्लिश हुए (${quizId})`;
-      watchQuiz(quizId);
+      $("liveLinkOut").textContent = generatedUrl; $("pubStatus").textContent = `LIVE! ${qs.length} सवाल पब्लिश हुए (${quizId})`; watchQuiz(quizId);
     };
 
     $("copyLinkBtn").onclick = async () => { if (generatedUrl) { await navigator.clipboard.writeText(generatedUrl); $("pubStatus").textContent = "Link copied!"; } };
+    $("saveSnapshotBtn").onclick = async () => { const snap = await getDocs(collection(db, "quizzes", currentQuizId, "submissions")); const rows = snap.docs.map(d => d.data()); await setDoc(doc(db, "resultArchives", `${currentQuizId}_${Date.now()}`), { quizId: currentQuizId, count: rows.length, rows, savedAt: serverTimestamp() }); $("pubStatus").textContent = `Archived ${rows.length} results`; };
+    $("clearResultsBtn").onclick = async () => { const snap = await getDocs(collection(db, "quizzes", currentQuizId, "submissions")); const batch = writeBatch(db); snap.docs.forEach(d => batch.delete(d.ref)); await batch.commit(); $("pubStatus").textContent = "Deleted submissions"; };
 
-    $("saveSnapshotBtn").onclick = async () => {
-      const snap = await getDocs(collection(db, "quizzes", currentQuizId, "submissions"));
-      const rows = snap.docs.map(d => d.data());
-      await setDoc(doc(db, "resultArchives", `${currentQuizId}_${Date.now()}`), { quizId: currentQuizId, count: rows.length, rows, savedAt: serverTimestamp() });
-      $("pubStatus").textContent = `Results archived for ${currentQuizId} (${rows.length} entries)`;
-    };
-
-    $("clearResultsBtn").onclick = async () => {
-      const snap = await getDocs(collection(db, "quizzes", currentQuizId, "submissions"));
-      const batch = writeBatch(db);
-      snap.docs.forEach(d => batch.delete(d.ref));
-      await batch.commit();
-      $("pubStatus").textContent = `Deleted submissions for ${currentQuizId}`;
-    };
+    const renderRow = (q) => `<div class="folder-item"><div><b>[${q.folder||"General"}]</b> ${q.quizId} — ${q.chapter||""} (${q.isLocked?"LOCKED":"UNLOCKED"})</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-navy" onclick="window.toggleLock('${q.quizId}',${!q.isLocked})">${q.isLocked?"Unlock Quiz":"Lock Quiz"}</button><button class="btn-warn" onclick="window.reopenAttempts('${q.quizId}')">Allow Re-Attempt</button><button class="btn-go" onclick="window.selectMonitor('${q.quizId}')">Monitor &amp; Results</button><button class="btn-err" onclick="window.deleteQuiz('${q.quizId}')">Delete</button></div></div>`;
 
     onSnapshot(collection(db, "quizzes"), (snap) => {
       const items = snap.docs.map(d => d.data());
-      $("foldersList").innerHTML = items.map(q => `<div class="folder-item">
-        <div><b>[${q.folder || "Completed Quizzes"}]</b> ${q.quizId} — ${q.chapter || ""} (${q.isLocked ? "LOCKED" : "UNLOCKED"})</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-navy" onclick="window.toggleLock('${q.quizId}', ${!q.isLocked})">${q.isLocked ? "Unlock Quiz" : "Lock Quiz"}</button>
-          <button class="btn-warn" onclick="window.reopenAttempts('${q.quizId}')">Allow Re-Attempt</button>
-          <button class="btn-go" onclick="window.selectMonitor('${q.quizId}')">Monitor &amp; Results</button>
-          <button class="btn-err" onclick="window.deleteQuiz('${q.quizId}')">Delete</button>
-        </div>
-      </div>`).join("");
+      const completed = items.filter(q => q.status === "completed");
+      $("completedFoldersList").innerHTML = completed.length ? completed.map(renderRow).join("") : "<p style='color:#64748b;font-size:0.88rem;'>अभी कोई quiz complete नहीं हुआ है।</p>";
+      $("foldersList").innerHTML = items.map(renderRow).join("");
     });
 
     window.toggleLock = (qid, nextState) => setDoc(doc(db, "quizzes", qid), { isLocked: nextState }, { merge: true });
-    window.reopenAttempts = async (qid) => {
-      await setDoc(doc(db, "quizzes", qid), { singleAttempt: false, isLocked: false }, { merge: true });
-      $("pubStatus").textContent = `Re-attempt unlocked for ${qid}`;
-    };
+    window.reopenAttempts = async (qid) => { await setDoc(doc(db, "quizzes", qid), { singleAttempt: false, isLocked: false, status: "live" }, { merge: true }); $("pubStatus").textContent = `Re-attempt unlocked for ${qid}`; };
     window.selectMonitor = (qid) => watchQuiz(qid);
     window.deleteQuiz = async (qid) => { await deleteDoc(doc(db, "quizzes", qid)); $("pubStatus").textContent = `Deleted quiz ${qid}`; };
     watchQuiz(currentQuizId);
