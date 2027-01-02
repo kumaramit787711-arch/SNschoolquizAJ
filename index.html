@@ -97,12 +97,21 @@
     .flag-frame span:nth-child(1) { flex: 1; background: var(--saffron); }
     .flag-frame span:nth-child(2) { flex: 1; background: #fff; display: grid; place-items: center; font-size: 9px; color: var(--navy); }
     .flag-frame span:nth-child(3) { flex: 1; background: var(--green); }
+    .school-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+      margin: 10px auto; max-width: 560px;
+    }
+    .dev-sign {
+      width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center;
+      background: #fff7ed; border: 2.5px solid #ea580c; color: #9a3412;
+      font-weight: 900; font-size: 1.2rem; box-shadow: 0 0 12px rgba(234,88,12,0.28);
+    }
     .school-box {
       background: #fff; border: 3px solid transparent;
       background-image: linear-gradient(#fff, #fff), linear-gradient(90deg, #14287a, #ff8c1a, #138808, #eab308, #14287a);
       background-size: 100% 100%, 260% 260%; background-origin: border-box; background-clip: padding-box, border-box;
-      animation: borderFlow 5s ease infinite; border-radius: 14px; padding: 10px 14px; margin: 10px auto; max-width: 480px;
-      font-weight: 900; font-size: 1.24rem; color: var(--navy);
+      animation: borderFlow 5s ease infinite; border-radius: 14px; padding: 10px 14px; flex: 1; min-width: 240px;
+      font-weight: 900; font-size: 1.18rem; color: var(--navy);
     }
     .meta-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0; }
     .pill { background: #fff; border: 2px solid #0284c7; border-radius: 999px; padding: 5px 12px; font-size: 0.84rem; font-weight: 800; }
@@ -175,7 +184,11 @@
         <span>श्री गणेशाय नमः</span>
       </div><br />
       <div class="flag-frame"><span></span><span>&#9784;</span><span></span></div>
-      <div class="school-box">SN Senior Secondary School, Nawalgarh</div>
+      <div class="school-row">
+        <div class="dev-sign" title="ॐ">ॐ</div>
+        <div class="school-box">SN Senior Secondary School, Nawalgarh</div>
+        <div class="dev-sign" title="स्वास्तिक">卐</div>
+      </div>
       <div class="flag-frame"><span></span><span>&#9784;</span><span></span></div><br />
       <div class="ak-highlight">
         <span>&#9733;</span><span class="mini-flag"><span></span><span></span><span></span></span>
@@ -235,8 +248,8 @@
 
     <section id="resultView" style="display:none;">
       <div class="hero">
-        <div style="font-weight:900;color:var(--navy);">&#127942; CONGRATULATIONS • FINAL RESULT &#127942;</div>
-        <div id="finalScore" style="font-size:2.3rem;font-weight:900;color:var(--navy);margin:8px 0;">0/0</div>
+        <div style="font-weight:900;color:var(--navy);">&#127942; GRAND CELEBRATION • FINAL RESULT &#127942;</div>
+        <div id="finalScore" style="font-size:2.4rem;font-weight:900;color:var(--navy);margin:8px 0;">0/0</div>
         <div id="resultMotive" style="font-weight:800;color:var(--navy);"></div>
         <div class="ak-highlight" id="resultGrade" style="margin-top:8px;">Grade</div>
       </div>
@@ -252,7 +265,7 @@
         <div id="allRanks"></div>
       </div>
       <div class="cert-frame" id="certBox">
-        <div style="font-weight:900;color:var(--navy);font-size:1.05rem;">SN SENIOR SECONDARY SCHOOL, NAWALGARH</div>
+        <div style="font-weight:900;color:var(--navy);font-size:1.05rem;">ॐ • SN SENIOR SECONDARY SCHOOL, NAWALGARH • 卐</div>
         <div style="font-size:0.75rem;color:var(--muted);">&#9733; CERTIFICATE OF ACHIEVEMENT &#9733;</div>
         <div class="cert-medal" id="certMedal">GOLD MEDALIST • RANK #1</div>
         <div style="font-size:0.84rem;color:var(--muted);">This is proudly certified that</div>
@@ -324,9 +337,10 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, collection, getDocs, setDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, collection, getDocs, setDoc, deleteDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const ADMIN_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
+    const DEFAULT_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
+    const getPassHash = () => localStorage.getItem("sn_admin_hash_v1") || DEFAULT_PASS_HASH;
     async function sha256(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 
     const db = getFirestore(initializeApp({
@@ -354,27 +368,24 @@
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         if (mode === "slide") { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(640, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + 0.08); g.gain.setValueAtTime(0.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12); o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.13); return; }
         if (mode === "alert") { [880, 587, 880].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = f; g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.12); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.35); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.12); o.stop(ctx.currentTime + i * 0.12 + 0.36); }); return; }
-        [261.6, 392, 523.2, 659.2, 783.9, 1046.5].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.1); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.42); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.1); o.stop(ctx.currentTime + i * 0.1 + 0.44); });
-        const n = mode === "welcome" ? 7 : 13;
-        for (let c = 0; c < n; c++) { const buf = ctx.createBuffer(1, ctx.sampleRate * 0.06, ctx.sampleRate); const data = buf.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.02)); const src = ctx.createBufferSource(); src.buffer = buf; const hp = ctx.createBiquadFilter(); hp.type = "bandpass"; hp.frequency.value = 1850; const g = ctx.createGain(); g.gain.value = 0.25; src.connect(hp); hp.connect(g); g.connect(ctx.destination); src.start(ctx.currentTime + c * 0.11); }
+        [261.6, 392, 523.2, 659.2, 783.9, 1046.5].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.1); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.44); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.1); o.stop(ctx.currentTime + i * 0.1 + 0.46); });
+        const n = mode === "welcome" ? 7 : 16;
+        for (let c = 0; c < n; c++) { const buf = ctx.createBuffer(1, ctx.sampleRate * 0.06, ctx.sampleRate); const data = buf.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.02)); const src = ctx.createBufferSource(); src.buffer = buf; const hp = ctx.createBiquadFilter(); hp.type = "bandpass"; hp.frequency.value = 1850; const g = ctx.createGain(); g.gain.value = 0.26; src.connect(hp); hp.connect(g); g.connect(ctx.destination); src.start(ctx.currentTime + c * 0.1); }
       } catch (_) {}
     }
 
     function celebrate() {
       const c = $("fx"), ctx = c.getContext("2d"); c.width = innerWidth; c.height = innerHeight; c.style.display = "block";
       const cols = ["#ff8c1a", "#eab308", "#138808", "#2563eb", "#ef4444"];
-      const parts = Array.from({ length: 150 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 4.5, vy: 2.5 + Math.random() * 5, r: 4 + Math.random() * 7, col: cols[Math.floor(Math.random() * cols.length)], balloon: Math.random() < 0.2 }));
+      const parts = Array.from({ length: 190 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height * 0.5, vx: (Math.random() - 0.5) * 5, vy: 2.5 + Math.random() * 5.5, r: 4 + Math.random() * 7.5, col: cols[Math.floor(Math.random() * cols.length)], balloon: Math.random() < 0.22 }));
       let f = 0;
-      const loop = () => { ctx.clearRect(0, 0, c.width, c.height); parts.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.col; if (p.balloon) { ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.85, p.r * 1.1, 0, 0, Math.PI * 2); ctx.fill(); } else ctx.fillRect(p.x, p.y, p.r, p.r * 0.7); }); if (++f < 190) requestAnimationFrame(loop); else c.style.display = "none"; };
+      const loop = () => { ctx.clearRect(0, 0, c.width, c.height); parts.forEach(p => { p.x += p.vx; p.y += p.vy; ctx.fillStyle = p.col; if (p.balloon) { ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.85, p.r * 1.1, 0, 0, Math.PI * 2); ctx.fill(); } else ctx.fillRect(p.x, p.y, p.r, p.r * 0.7); }); if (++f < 210) requestAnimationFrame(loop); else c.style.display = "none"; };
       loop(); playSound("celebrate");
     }
 
     function bilingualBlock(raw) {
       const text = String(raw || "");
-      if (text.includes("||")) {
-        const [en, hi] = text.split("||");
-        return `<div class="lang-en">EN: ${en.trim()}</div><div class="lang-hi">HI: ${hi.trim()}</div>`;
-      }
+      if (text.includes("||")) { const [en, hi] = text.split("||"); return `<div class="lang-en">EN: ${en.trim()}</div><div class="lang-hi">HI: ${hi.trim()}</div>`; }
       return `<div class="lang-en">EN / HI: ${text}</div><div class="lang-hi">हिंदी अनुवाद: ${text}</div>`;
     }
 
@@ -382,8 +393,18 @@
       const snap = await getDoc(doc(db, "quizzes", quizId));
       if (!snap.exists()) { $("lobbyErr").textContent = "Quiz नहीं मिला।"; return; }
       meta = snap.data();
+      const now = Date.now();
+      if (meta.windowEndsAt && now > Number(meta.windowEndsAt) && !meta.isLocked) {
+        await setDoc(doc(db, "quizzes", quizId), { isLocked: true, status: "completed" }, { merge: true });
+        meta.isLocked = true;
+      }
       if (meta.isLocked) { $("lobbyErr").textContent = "यह Quiz अभी Admin (Amit Kumar) द्वारा Lock है।"; return; }
-      if (meta.windowEndsAt && Date.now() > Number(meta.windowEndsAt)) { $("lobbyErr").textContent = "इस Quiz की समय-सीमा समाप्त हो गई है।"; return; }
+      if (meta.windowStartsAt && now < Number(meta.windowStartsAt)) {
+        $("lobbyErr").textContent = `यह Quiz ${new Date(Number(meta.windowStartsAt)).toLocaleString("en-IN")} को खुलेगा।`;
+        return;
+      }
+      if (meta.windowEndsAt && now > Number(meta.windowEndsAt)) { $("lobbyErr").textContent = "इस Quiz की समय-सीमा समाप्त हो गई है।"; return; }
+
       const qSnap = await getDocs(collection(db, "quizzes", quizId, "questions"));
       questions = qSnap.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0));
       const mpq = Number(meta.marksPerQuestion) || 2;
@@ -463,7 +484,10 @@
       const rank = Math.max(1, ranked.findIndex(r => r.roll === roll && r.score === score) + 1);
       $("quizView").style.display = "none"; $("resultView").style.display = "block";
       $("finalScore").textContent = `${score}/${maxScore}`;
-      $("resultMotive").textContent = Number(pct) >= 80 ? "शानदार! Olympic Champion Level!" : "Himmat Mat Haaro! Neeche Diye Solutions Padh Kar Tayyari Majboot Karein!";
+      const line = Number(pct) >= 80
+        ? `${name}, आप कमाल के चैंपियन हैं! Olympic मेडल के हकदार हैं!`
+        : `${name}, हिम्मत मत हारो! हर प्रश्न से सीखकर अगली बार टॉप पर आओगे!`;
+      $("resultMotive").textContent = line;
       $("resultGrade").textContent = Number(pct) >= 80 ? "Gold / Distinction" : "Keep Practicing";
       $("certMedal").textContent = `${rank===1?"GOLD":rank===2?"SILVER":rank===3?"BRONZE":"MERIT"} • Rank #${rank}/${ranked.length}`;
       $("certStudent").textContent = name;
@@ -471,7 +495,7 @@
       $("certScoreLine").textContent = `Score: ${score}/${maxScore} (${pct}%) • Attempted: ${questions.length-left} | Correct: ${correct} | Wrong: ${wrong} | Left: ${left} | Time: ${fmt(elapsedSec)}`;
       $("certDate").textContent = `Date: ${new Date().toLocaleDateString("en-IN")}`;
       $("guidelinesText").textContent = Number(pct) >= 75 ? "Strong accuracy! अगली बार speed और step verification से 100% लक्ष्य रखें।" : "हर गलत/छूटे प्रश्न का step-by-step हल लिखें और अनुमान से बचें।";
-      renderSolutions("all"); celebrate(); speak(`बधाई हो ${name}, आपका स्कोर ${score} out of ${maxScore} है।`);
+      renderSolutions("all"); celebrate(); speak(`बधाई हो ${name}! ${line}`);
     }
 
     $("confirmSubmitBtn").onclick = () => submitNow(false);
@@ -501,10 +525,14 @@
     // Bottom Admin Portal Drawer
     $("toggleAdminDrawerBtn").onclick = () => { $("drawerBody").style.display = $("drawerBody").style.display === "none" ? "block" : "none"; };
     $("drawerUnlockBtn").onclick = async () => {
-      if ((await sha256($("drawerPass").value)) !== ADMIN_PASS_HASH) { toast("गलत Passcode!"); return; }
+      if ((await sha256($("drawerPass").value)) !== getPassHash()) {
+        await addDoc(collection(db, "securityAlerts"), { source: "index-drawer", ua: navigator.userAgent.slice(0, 80), at: serverTimestamp() });
+        toast("गलत Passcode! Security log दर्ज हो गया।");
+        return;
+      }
       $("drawerAuthRow").style.display = "none"; $("drawerControls").style.display = "block";
       onSnapshot(collection(db, "quizzes", quizId, "liveSessions"), (snap) => {
-        $("drawerLiveBody").innerHTML = snap.docs.map(d => d.data()).map(r => `<tr><td>${r.name||""}</td><td>${r.roll||""}</td><td>${r.status||""}</td><td>${r.currentQuestion||0}/${r.total||0}</td><td>${r.alerts||0}</td><td><button class="btn-warn" onclick="window.drawerWarn('${r.roll}')">Warn</button></td></tr>`).join("");
+        $("drawerLiveBody").innerHTML = snap.docs.map(d => d.data()).map(r => `<tr><td>${r.name||""}</td><td>${r.roll||""}</td><td>${r.status||""}</td><td>${r.currentQuestion||0}/${r.total||0}</td><td>${r.alerts||0}</td><td style="display:flex;gap:4px;"><button class="btn-warn" onclick="window.drawerWarn('${r.roll}')">Warn</button><button class="btn-err" onclick="window.drawerRemove('${r.roll}')">Remove</button></td></tr>`).join("");
       });
       onSnapshot(collection(db, "quizzes"), (snap) => {
         const done = snap.docs.map(d => d.data()).filter(q => q.status === "completed" || q.isLocked);
@@ -512,7 +540,11 @@
       });
     };
     window.drawerWarn = (roll) => setDoc(doc(db, "quizzes", quizId, "signals", "broadcast"), { type: "warn", targetRoll: roll, message: `Roll ${roll}: ध्यान दें!`, ts: Date.now() });
-    window.drawerToggleLock = (qid, next) => setDoc(doc(db, "quizzes", qid), { isLocked: next }, { merge: true });
+    window.drawerRemove = async (roll) => {
+      await setDoc(doc(db, "quizzes", quizId, "removedRolls", roll), { removedAt: serverTimestamp() });
+      await deleteDoc(doc(db, "quizzes", quizId, "liveSessions", `${quizId}_${roll}`));
+      await setDoc(doc(db, "quizzes", quizId, "signals", "broadcast"), { type: "remove", targetRoll: roll, message: "Admin द्वारा हटाया गया।", ts: Date.now() });
+    };
     $("drawerLockQuizBtn").onclick = () => setDoc(doc(db, "quizzes", quizId), { isLocked: !meta.isLocked }, { merge: true });
     $("drawerPingAllBtn").onclick = () => setDoc(doc(db, "quizzes", quizId, "signals", "broadcast"), { type: "warn", targetRoll: "", message: "Amit Kumar: सभी विद्यार्थी ध्यान दें!", ts: Date.now() });
 
