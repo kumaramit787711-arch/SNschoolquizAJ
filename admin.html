@@ -10,17 +10,17 @@
     body { font-family:"Segoe UI",system-ui,"Noto Sans Devanagari",sans-serif; background:var(--bg); padding:14px; }
     .ak-badge { display:inline-block; padding:4px 12px; border-radius:999px; background:linear-gradient(90deg,#ff8c1a,#14287a,#138808); color:#fff; font-weight:900; border:2px solid #facc15; }
     .lock-box { max-width:420px; margin:70px auto; background:#fff; border-radius:18px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:24px; text-align:center; box-shadow:0 14px 34px rgba(15,23,42,0.16); }
-    .wrap { display:none; max-width:1020px; margin:0 auto; background:#fff; border-radius:16px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:18px; box-shadow:0 12px 30px rgba(15,23,42,0.12); }
+    .wrap { display:none; max-width:1040px; margin:0 auto; background:#fff; border-radius:16px; border-top:6px solid var(--saffron); border-bottom:6px solid var(--green); padding:18px; box-shadow:0 12px 30px rgba(15,23,42,0.12); }
     h1 { color:var(--navy); font-size:1.35rem; }
     .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:12px 0; }
     input, textarea, select { width:100%; padding:10px; border-radius:10px; border:1.5px solid #94a3b8; font-size:0.92rem; }
-    textarea { height:210px; font-family:monospace; }
+    textarea { height:200px; font-family:monospace; }
     button { border:none; border-radius:10px; padding:9px 13px; font-weight:800; cursor:pointer; }
     .btn-go { background:var(--green); color:#fff; }
     .btn-navy { background:var(--navy); color:#fff; }
     .btn-warn { background:#d97706; color:#fff; }
     .btn-err { background:#b91c1c; color:#fff; }
-    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.85rem; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.84rem; }
     th, td { border:1px solid #cbd5e1; padding:8px; text-align:left; }
     th { background:#f1f5f9; color:var(--navy); }
     .folder-item { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:8px; background:#f8fafc; }
@@ -28,7 +28,7 @@
 </head>
 <body>
   <div class="lock-box" id="lockGate">
-    <div class="ak-badge" style="margin-bottom:8px;">Amit Kumar</div>
+    <div class="ak-badge" style="margin-bottom:8px;">ॐ • Amit Kumar • 卐</div>
     <h2 style="color:var(--navy);margin-bottom:6px;">Admin Portal Lock</h2>
     <input id="passInput" type="password" placeholder="Enter Secret Passcode" />
     <button class="btn-navy" id="unlockBtn" type="button" style="width:100%;margin-top:10px;padding:12px;">Unlock Admin Portal</button>
@@ -46,9 +46,15 @@
     <p id="adminPortalUrl" style="font-size:0.82rem;color:#475569;margin:6px 0 10px;word-break:break-all;"></p>
 
     <div class="row">
+      <input id="newPassInput" type="password" placeholder="New Secret Passcode (Change Pin)" />
+      <button class="btn-warn" id="changePassBtn" type="button">Update Admin Passcode</button>
+    </div>
+
+    <div class="row">
       <input id="folderName" placeholder="Folder Name (e.g., Completed Quizzes)" />
       <input id="marksPerQ" type="number" value="2" placeholder="Marks / Question" />
-      <input id="endDatetime" type="datetime-local" />
+      <label style="font-size:0.8rem;font-weight:700;">Open Time<input id="startDatetime" type="datetime-local" /></label>
+      <label style="font-size:0.8rem;font-weight:700;">Lock Time<input id="endDatetime" type="datetime-local" /></label>
       <select id="singleAttempt"><option value="true">Single Attempt Lock: ON</option><option value="false">Multiple Attempt: ON</option></select>
     </div>
 
@@ -62,11 +68,12 @@
     <div id="pubStatus" style="margin-top:8px;font-weight:800;color:var(--green);"></div>
     <div id="liveLinkOut" style="margin-top:6px;word-break:break-all;font-weight:700;color:var(--navy);"></div>
 
-    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Quiz Time &amp; Schedule Control</h2>
+    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Quiz Schedule Control (Open / Lock / Duration)</h2>
     <div class="row">
-      <input id="ctrlDuration" type="number" placeholder="New Duration (minutes)" />
+      <input id="ctrlDuration" type="number" placeholder="Duration (minutes)" />
+      <input id="ctrlStartDt" type="datetime-local" />
       <input id="ctrlEndDt" type="datetime-local" />
-      <button class="btn-navy" id="applyTimeBtn" type="button">Update Quiz Time</button>
+      <button class="btn-navy" id="applyTimeBtn" type="button">Apply Schedule</button>
     </div>
 
     <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Completed Quizzes Folder (Lock / Unlock / Re-Open)</h2>
@@ -75,7 +82,7 @@
     <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">All Quiz Folders</h2>
     <div id="foldersList" style="margin-top:8px;"></div>
 
-    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Live Student Monitoring (Warning &amp; Remove)</h2>
+    <h2 style="color:var(--navy);margin-top:18px;font-size:1.1rem;">Live Student Monitoring (Remove Login / Warn)</h2>
     <div class="row" style="margin-bottom:6px;"><input id="customWarnMsg" placeholder="Custom चेतावनी / Message" /></div>
     <div style="overflow:auto;"><table><thead><tr><th>Student</th><th>Roll</th><th>Status</th><th>Q</th><th>Attempted</th><th>Time</th><th>Alerts</th><th>Actions</th></tr></thead><tbody id="liveBody"></tbody></table></div>
 
@@ -85,25 +92,18 @@
       <button class="btn-err" id="clearResultsBtn" type="button">Delete Quiz Results</button>
     </div>
     <div style="overflow:auto;"><table><thead><tr><th>Rank</th><th>Student</th><th>Roll</th><th>Score</th><th>%</th><th>Alerts</th></tr></thead><tbody id="resBody"></tbody></table></div>
+
+    <h2 style="color:var(--err);margin-top:18px;font-size:1.1rem;">Admin Security / Tamper Alerts Log</h2>
+    <div style="overflow:auto;"><table><thead><tr><th>Source</th><th>Device Info</th><th>Attempts</th></tr></thead><tbody id="secBody"></tbody></table></div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, writeBatch, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, addDoc, writeBatch, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    const ADMIN_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
+    const DEFAULT_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
+    const getPassHash = () => localStorage.getItem("sn_admin_hash_v1") || DEFAULT_PASS_HASH;
     async function sha256(str) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join(""); }
-
-    const $ = (id) => document.getElementById(id);
-    $("adminPortalUrl").textContent = `Admin Portal URL: ${location.href}`;
-    $("copyAdminPortalBtn").onclick = async () => { await navigator.clipboard.writeText(location.href); $("pubStatus").textContent = "Admin Portal link copied!"; };
-
-    if (sessionStorage.getItem("sn_admin_ok") === "1") { $("lockGate").style.display = "none"; $("adminPanel").style.display = "block"; }
-    $("unlockBtn").onclick = async () => {
-      if ((await sha256($("passInput").value)) === ADMIN_PASS_HASH) { sessionStorage.setItem("sn_admin_ok", "1"); $("lockGate").style.display = "none"; $("adminPanel").style.display = "block"; }
-      else $("lockErr").textContent = "गलत Passcode!";
-    };
-    $("lockNowBtn").onclick = () => { sessionStorage.removeItem("sn_admin_ok"); location.reload(); };
 
     const db = getFirestore(initializeApp({
       apiKey: "AIzaSyCnBAjTouivV0pko7fshMe7zsSaTcWkn4s",
@@ -115,13 +115,38 @@
       measurementId: "G-SRY7RD2M25"
     }));
 
+    const $ = (id) => document.getElementById(id);
+    $("adminPortalUrl").textContent = `Admin Portal URL: ${location.href}`;
+    $("copyAdminPortalBtn").onclick = async () => { await navigator.clipboard.writeText(location.href); $("pubStatus").textContent = "Admin Portal link copied!"; };
+
+    let failedAttempts = 0;
+    if (sessionStorage.getItem("sn_admin_ok") === "1") { $("lockGate").style.display = "none"; $("adminPanel").style.display = "block"; }
+    $("unlockBtn").onclick = async () => {
+      if ((await sha256($("passInput").value)) === getPassHash()) {
+        sessionStorage.setItem("sn_admin_ok", "1"); $("lockGate").style.display = "none"; $("adminPanel").style.display = "block";
+      } else {
+        failedAttempts++;
+        $("lockErr").textContent = `गलत Passcode! (Attempt #${failedAttempts})`;
+        await addDoc(collection(db, "securityAlerts"), { source: "admin-portal", attempts: failedAttempts, ua: navigator.userAgent.slice(0, 90), at: serverTimestamp() });
+      }
+    };
+    $("lockNowBtn").onclick = () => { sessionStorage.removeItem("sn_admin_ok"); location.reload(); };
+
+    $("changePassBtn").onclick = async () => {
+      const val = $("newPassInput").value.trim();
+      if (val.length < 4) { $("pubStatus").textContent = "कम से कम 4 अक्षर का passcode डालें।"; return; }
+      localStorage.setItem("sn_admin_hash_v1", await sha256(val));
+      $("newPassInput").value = "";
+      $("pubStatus").textContent = "Admin passcode इस ब्राउज़र में अपडेट हो गया।";
+    };
+
     let currentQuizId = "sn-c12-maths-mega-40q-24h", generatedUrl = "", unsubLive = null, unsubRes = null;
 
     function watchQuiz(qid) {
       currentQuizId = qid; $("activeResultQuiz").textContent = qid;
       unsubLive?.(); unsubRes?.();
       unsubLive = onSnapshot(collection(db, "quizzes", qid, "liveSessions"), (snap) => {
-        $("liveBody").innerHTML = snap.docs.map(d => d.data()).map(r => `<tr><td>${r.name||""}</td><td>${r.roll||""}</td><td>${r.status||""}</td><td>${r.currentQuestion||0}/${r.total||0}</td><td>${r.attempted||0}</td><td>${r.elapsedSec||0}s</td><td>${r.alerts||0}</td><td style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn-warn" onclick="window.warnRoll('${r.roll}')">Warn</button><button class="btn-err" onclick="window.removeRoll('${r.roll}')">Remove</button></td></tr>`).join("");
+        $("liveBody").innerHTML = snap.docs.map(d => d.data()).map(r => `<tr><td>${r.name||""}</td><td>${r.roll||""}</td><td>${r.status||""}</td><td>${r.currentQuestion||0}/${r.total||0}</td><td>${r.attempted||0}</td><td>${r.elapsedSec||0}s</td><td>${r.alerts||0}</td><td style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn-warn" onclick="window.warnRoll('${r.roll}')">Warn</button><button class="btn-err" onclick="window.removeRoll('${r.roll}')">Remove Login</button></td></tr>`).join("");
       });
       unsubRes = onSnapshot(collection(db, "quizzes", qid, "submissions"), (snap) => {
         const rows = snap.docs.map(d => d.data()).sort((a,b) => b.score - a.score || a.elapsedSec - b.elapsedSec);
@@ -129,16 +154,27 @@
       });
     }
 
+    onSnapshot(collection(db, "securityAlerts"), (snap) => {
+      const rows = snap.docs.map(d => d.data()).slice(-15);
+      $("secBody").innerHTML = rows.map(r => `<tr><td>${r.source||"portal"}</td><td>${r.ua||""}</td><td>${r.attempts||1}</td></tr>`).join("");
+    });
+
     window.warnRoll = async (targetRoll) => { await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "warn", targetRoll, message: $("customWarnMsg").value.trim() || `Roll ${targetRoll}: कृपया टेस्ट पर ध्यान दें!`, ts: Date.now() }); $("pubStatus").textContent = `चेतावनी भेजी गई: Roll ${targetRoll}`; };
-    window.removeRoll = async (targetRoll) => { await setDoc(doc(db, "quizzes", currentQuizId, "removedRolls", targetRoll), { removedAt: serverTimestamp() }); await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "remove", targetRoll, message: "Admin द्वारा हटाया गया।", ts: Date.now() }); $("pubStatus").textContent = `Removed: Roll ${targetRoll}`; };
+    window.removeRoll = async (targetRoll) => {
+      await setDoc(doc(db, "quizzes", currentQuizId, "removedRolls", targetRoll), { removedAt: serverTimestamp() });
+      await deleteDoc(doc(db, "quizzes", currentQuizId, "liveSessions", `${currentQuizId}_${targetRoll}`));
+      await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "remove", targetRoll, message: "Admin द्वारा आपका login हटा दिया गया है।", ts: Date.now() });
+      $("pubStatus").textContent = `Login removed: Roll ${targetRoll}`;
+    };
     $("pingAllBtn").onclick = async () => { await setDoc(doc(db, "quizzes", currentQuizId, "signals", "broadcast"), { type: "warn", targetRoll: "", message: $("customWarnMsg").value.trim() || "Amit Kumar: सभी विद्यार्थी ध्यान दें!", ts: Date.now() }); $("pubStatus").textContent = "सभी विद्यार्थियों को alert भेजा गया।"; };
 
     $("applyTimeBtn").onclick = async () => {
       const patch = {};
       if ($("ctrlDuration").value) patch.durationMinutes = Number($("ctrlDuration").value);
+      if ($("ctrlStartDt").value) patch.windowStartsAt = new Date($("ctrlStartDt").value).getTime();
       if ($("ctrlEndDt").value) patch.windowEndsAt = new Date($("ctrlEndDt").value).getTime();
       await setDoc(doc(db, "quizzes", currentQuizId), patch, { merge: true });
-      $("pubStatus").textContent = `Time/Date updated for ${currentQuizId}`;
+      $("pubStatus").textContent = `Schedule updated for ${currentQuizId}`;
     };
 
     $("publishBtn").onclick = async () => {
@@ -156,8 +192,9 @@
         }
       }
       if (!qs.length) { $("pubStatus").textContent = "सही format में सवाल नहीं मिले।"; return; }
+      const startMs = $("startDatetime").value ? new Date($("startDatetime").value).getTime() : 0;
       const endMs = $("endDatetime").value ? new Date($("endDatetime").value).getTime() : 0;
-      await setDoc(doc(db, "quizzes", quizId), { quizId, chapter, exercise, durationMinutes, folder: $("folderName").value.trim() || "General", marksPerQuestion: Number($("marksPerQ").value) || 2, singleAttempt: $("singleAttempt").value === "true", windowEndsAt: endMs, isLocked: false, status: "live", school: "SN Senior Secondary School, Nawalgarh", author: "Amit Kumar", updatedAt: serverTimestamp() });
+      await setDoc(doc(db, "quizzes", quizId), { quizId, chapter, exercise, durationMinutes, folder: $("folderName").value.trim() || "General", marksPerQuestion: Number($("marksPerQ").value) || 2, singleAttempt: $("singleAttempt").value === "true", windowStartsAt: startMs, windowEndsAt: endMs, isLocked: false, status: "live", school: "SN Senior Secondary School, Nawalgarh", author: "Amit Kumar", updatedAt: serverTimestamp() });
       const batch = writeBatch(db); qs.forEach(q => batch.set(doc(collection(db, "quizzes", quizId, "questions"), `q${q.order}`), q)); await batch.commit();
       generatedUrl = `${location.href.replace(/\/admin\.html.*$/i, "/")}?quiz=${encodeURIComponent(quizId)}`;
       $("liveLinkOut").textContent = generatedUrl; $("pubStatus").textContent = `LIVE! ${qs.length} सवाल पब्लिश हुए (${quizId})`; watchQuiz(quizId);
